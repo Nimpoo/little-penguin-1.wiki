@@ -11,6 +11,7 @@ The project is divided into 9 sections (called `assignments{0..9}`), each contai
 - For this project, I use my own *Linux From Scratch* system as a development environment (where you can find how it was built in this repository here: [`ft_linux`](https://github.com/Nimpoo/ft_linux)).
 - You can find my script for launching my *LFS* system in the current repository here: [`start_lfs_efi.sh`](https://github.com/Nimpoo/little-penguin-1/blob/main/start_lfs_efi.sh).
 - For not recreate the `.config` file for the kernel compilation, I configured the kernel once with `make menuconfig` and then I copied the generated `.config` file at the root of the project, so you can find it here: [`.config`](https://github.com/Nimpoo/little-penguin-1/blob/main/.config).
+- I use the `linux-7.0` kernel version: https://git.kernel.org/pub/scm/linux/kernel/git/torvalds/linux.git/tag/?h=v7.0
 
 # Summary
 
