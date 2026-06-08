@@ -1,1 +1,26 @@
-Welcome to the little-penguin-1 wiki!
+# `little-penguin-1` - Introduction to Linux Kernel Development
+
+The goal of this project is to provide a comprehensive introduction to Linux kernel development, covering the basics of kernel architecture, module programming, and device driver development.
+
+# What you will find in this project
+
+The project is divided into 9 sections (called `assignments{0..9}`), each containing an exercise related to something specific in the Linux kernel. Each section will have a `README.md` file that explains how I approached each section and what I learned from it.
+
+# Requirements
+
+- For this project, I use my own *Linux From Scratch* system as a development environment (where you can find how it was built in this repository here: [`ft_linux`](https://github.com/Nimpoo/ft_linux)).
+- You can find my script for launching my *LFS* system in the current repository here: [`start_lfs_efi.sh`](https://github.com/Nimpoo/little-penguin-1/blob/main/start_lfs_efi.sh).
+- For not recreate the `.config` file for the kernel compilation, I configured the kernel once with `make menuconfig` and then I copied the generated `.config` file at the root of the project, so you can find it here: [`.config`](https://github.com/Nimpoo/little-penguin-1/blob/main/.config).
+
+# Summary
+
+- [<u>Assignment 00</u>](https://github.com/Nimpoo/little-penguin-1/wiki/Assignment00): **Compilation** and **installation** of the <u>custom Linux kernel</u>.
+- [<u>Assignment 01</u>](https://github.com/Nimpoo/little-penguin-1/wiki/Assignment01): **Creation** and **loading** of a "`Hello world!`" <u>kernel module</u>.
+- [<u>Assignment 02</u>](https://github.com/Nimpoo/little-penguin-1/wiki/Assignment02): *🚧 SECTION UNDER DEVELOPMENT 🚧*
+- [<u>Assignment 03</u>](https://github.com/Nimpoo/little-penguin-1/wiki/Assignment03): *🚧 SECTION UNDER DEVELOPMENT 🚧*
+- [<u>Assignment 04</u>](https://github.com/Nimpoo/little-penguin-1/wiki/Assignment04): *🚧 SECTION UNDER DEVELOPMENT 🚧*
+- [<u>Assignment 05</u>](https://github.com/Nimpoo/little-penguin-1/wiki/Assignment05): *🚧 SECTION UNDER DEVELOPMENT 🚧*
+- [<u>Assignment 06</u>](https://github.com/Nimpoo/little-penguin-1/wiki/Assignment06): *🚧 SECTION UNDER DEVELOPMENT 🚧*
+- [<u>Assignment 07</u>](https://github.com/Nimpoo/little-penguin-1/wiki/Assignment07): *🚧 SECTION UNDER DEVELOPMENT 🚧*
+- [<u>Assignment 08</u>](https://github.com/Nimpoo/little-penguin-1/wiki/Assignment08): *🚧 SECTION UNDER DEVELOPMENT 🚧*
+- [<u>Assignment 09</u>](https://github.com/Nimpoo/little-penguin-1/wiki/Assignment09): *🚧 SECTION UNDER DEVELOPMENT 🚧*
