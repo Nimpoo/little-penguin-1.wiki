@@ -36,11 +36,11 @@ grub-mkconfig -o /boot/grub/grub.cfg
 
 <u>And now, we can reboot the system and choose the new kernel entry in the GRUB menu to boot with our custom kernel.</u>
 
-![GRUB menu with the new kernel entry](/assets/Assignment-00/menuentry.png)
+![GRUB menu with the new kernel entry](assets/Assignment-00/menuentry.png)
 
 We can select `Advanced options for GNU/Linux` and then select the new kernel entry `GNU/Linux, with Linux 7.0-nimpo` to boot with our custom kernel.
 
-![Booting with the new kernel](/assets/Assignment-00/menuentry_selection.png)
+![Booting with the new kernel](assets/Assignment-00/menuentry_selection.png)
 
 And you're done! You can check the kernel logs with `dmesg` or `journalctl -d` to see if everything the kernel was successfully loaded and if there are any errors or warnings.
 
@@ -54,4 +54,4 @@ dmesg
 
 # Assignment 00 - Done ✅
 
-![Armstrong and Solid Snake handshake](/assets/mg_rising.gif)
+![Armstrong and Solid Snake handshake](assets/mg_rising.gif)
