@@ -24,7 +24,7 @@ make modules_install
 ```sh
 cp -iv arch/x86/boot/bzImage /boot/vmlinuz-7.0-nimpo
 cp -iv System.map /boot/System.map-7.0
-cp -iv .config /boot/config-7.0-nimpo`
+cp -iv .config /boot/config-7.0-nimpo
 ```
 
 - And don't forget to update the GRUB configuration file to add the new kernel entry. GRUB will automatically detect the new kernel and add it to the boot menu, so you can choose which kernel to boot at startup:
