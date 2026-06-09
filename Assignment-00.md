@@ -32,17 +32,26 @@ cp -iv .config /boot/config-7.0-nimpo
 grub-mkconfig -o /boot/grub/grub.cfg
 ```
 
-### And now, we can reboot the system and choose the new kernel entry in the GRUB menu to boot with our custom kernel..
+> You can create directly a `grub.cfg` file in the `/boot/grub` directory without using `grub-mkconfig`. For a more manual approach or understanding of how GRUB works. You can see more information about GRUB configuration I used for my *LFS* system: [`ft_linux - V. Making The LFS System Bootable`](https://github.com/Nimpoo/ft_linux/wiki/V-%E2%80%90-Making-The-LFS-System-Bootable#43---installation-and-configuration-of-grub2) (GRUB2 configuration part). Additionally, you can add manually the new entry in your `grub.cfg` file.
 
-![GRUB menu with the new kernel entry](assets/Assignment-00/menuentry.png)
+<u>And now, we can reboot the system and choose the new kernel entry in the GRUB menu to boot with our custom kernel.</u>
+
+![GRUB menu with the new kernel entry](/assets/Assignment-00/menuentry.png)
 
 We can select `Advanced options for GNU/Linux` and then select the new kernel entry `GNU/Linux, with Linux 7.0-nimpo` to boot with our custom kernel.
 
-![Booting with the new kernel](assets/Assignment-00/menuentry_selection.png)
+![Booting with the new kernel](/assets/Assignment-00/menuentry_selection.png)
 
 And you're done! You can check the kernel logs with `dmesg` or `journalctl -d` to see if everything the kernel was successfully loaded and if there are any errors or warnings.
 
 ```sh
-journalctl -d
+# Check the kernel logs to see if everything is fine. The `-b` flag shows current boot or the specified boot
+journalctl -b
+
+# Print or control the kernel ring buffer. is used to examine or control the kernel ring buffer. The default action is to display all messages from the kernel ring buffer.
 dmesg
 ```
+
+# Assignment 00 - Done ✅
+
+![Armstrong and Solid Snake handshake](/assets/mg_rising.gif)
