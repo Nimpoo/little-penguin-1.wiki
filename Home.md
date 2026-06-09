@@ -16,7 +16,7 @@ The project is divided into 9 sections (called `assignments{0..9}`), each contai
 # Summary
 
 - [<u>Assignment 00</u>](https://github.com/Nimpoo/little-penguin-1/wiki/Assignment-00): **Compilation** and **installation** of the <u>custom Linux kernel</u>.
-- [<u>Assignment 01</u>](https://github.com/Nimpoo/little-penguin-1/wiki/Assignment-01): **Creation** and **loading** of a "`Hello world!`" <u>kernel module</u>.
+- [<u>Assignment 01</u>](https://github.com/Nimpoo/little-penguin-1/wiki/Assignment-01): **Creation** and **loading** of a "`Hello, world!`" <u>kernel module</u>.
 - [<u>Assignment 02</u>](https://github.com/Nimpoo/little-penguin-1/wiki/Assignment-02): *🚧 SECTION UNDER DEVELOPMENT 🚧*
 - [<u>Assignment 03</u>](https://github.com/Nimpoo/little-penguin-1/wiki/Assignment-03): *🚧 SECTION UNDER DEVELOPMENT 🚧*
 - [<u>Assignment 04</u>](https://github.com/Nimpoo/little-penguin-1/wiki/Assignment-04): *🚧 SECTION UNDER DEVELOPMENT 🚧*
