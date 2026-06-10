@@ -85,6 +85,68 @@ clean :
 
 > You can notice that a lot of files with different extension are generated after compiling the module. The most important one is the `hello_world.ko` file, which is the compiled kernel module that we can load into the kernel. A great sage once said me: "Don't ask questions, it's just some linux magic. Focus on the `.ko` file.". For more information: [kbuild - Linux Kernel Documentation](https://docs.kernel.org/kbuild/kbuild.html).
 
+## Licensing and Module documentation
+
+If you try to compile the module without specifying a license, you will get an error message from the Makefile, because the Linux kernel requires that all modules specify a license. This is done to ensure that the module is compatible with the kernel and to prevent potential legal issues. To specify a license for your module, you can use the `MODULE_LICENSE()` macro in your source code, like this:
+```c
+#include <linux/module.h>
+#include <linux/init.h>
+#include <linux/kernel.h>
+
+MODULE_LICENSE("GPL");
+
+static int __init my_init(void) {
+  printk(KERN_INFO "Hello, world!\n");
+  return 0;
+}
+
+static void __exit my_exit(void) {
+  printk(KERN_INFO "Goodbye, world!\n");
+}
+
+module_init(my_init);
+module_exit(my_exit);
+```
+
+By the way, you can also add some additional information about your module using the `MODULE_AUTHOR()` and `MODULE_DESCRIPTION()` macros, which can be useful for documentation purposes and for providing information about the module when it is loaded into the kernel. For example:
+```c
+#include <linux/module.h>
+#include <linux/init.h>
+#include <linux/kernel.h>
+
+MODULE_LICENSE("GPL");
+MODULE_AUTHOR("Nimpô");
+MODULE_DESCRIPTION("A simple \"Hello, world!\" kernel module");
+
+static int __init my_init(void) {
+  printk(KERN_INFO "Hello, world!\n");
+  return 0;
+}
+
+static void __exit my_exit(void) {
+  printk(KERN_INFO "Goodbye, world!\n");
+}
+
+module_init(my_init);
+module_exit(my_exit);
+```
+
+> For more information about kernel module licensing and documentation: [The Linux Kernel Module Programming Guide - Licensing and Module Documentation](https://tldp.org/LDP/lkmpg/2.6/html/x279.html).
+
+And now, the kerel module can compiled!
+```bash
+$ make
+make -C /lib/modules/7.0.0/build M=/home/mayoub/hello_kernel modules
+make[1]: Entering directory '/sources/linux-7.0'
+make[2]: Entering directory '/home/mayoub/hello_kernel'
+  CC [M]  hello_world.o
+  MODPOST Module.symvers
+  LD [M]  hello_world.ko
+make[2]: Leaving directory '/home/mayoub/hello_kernel'
+make[1]: Leaving directory '/sources/linux-7.0'
+$ 
+```
+
 ## Loading the module
 
 - We use the `insmod` command to load the module into the kernel:
@@ -118,6 +180,20 @@ dmesg | tail
 - And see that the module is unloaded with the `lsmod` command:
 ```bash
 lsmod | grep hello_world
+```
+
+Additionally, we can use the `modinfo` command to display information about our module:
+```bash
+$ modinfo hello_world.ko
+filename:       /home/mayoub/hello_kernel/hello_world.ko
+description:    A simple "Hello, world!" kernel module
+author:         Jean-Proute De La Villardiaire
+license:        GPL
+depends:        
+name:           hello_world
+retpoline:      Y
+vermagic:       7.0.0 SMP preempt mod_unload 
+$ 
 ```
 
 # Assignment 01 - Done ✅
