@@ -9,7 +9,7 @@ I redirect you to the [Official *Linux From Scratch* book - Chapter 10: kernel c
 make mrproper
 ```
 
-- Then (if you don't have a `.config` file), you can use `make menuconfig` to configure the kernel options, or simply copy the `.config` file that I generated and put it at the [root of the project](https://github.com/Nimpoo/little-penguin-1/blob/main/.config):
+- Then (if you don't have a `.config` file), you can use `make menuconfig` to configure the kernel options, or simply copy the `.config` file that I generated and put it at the [root of the project](https://github.com/Nimpoo/little-penguin-1/blob/6d2d5c52c915009b0af25ce8ce98b20db703838f/.config):
 ```sh
 make menuconfig
 ```

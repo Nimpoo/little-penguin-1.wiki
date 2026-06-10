@@ -215,3 +215,7 @@ Commands:
 
 Function:
 - [`printk()`](https://www.kernel.org/doc/html/latest/core-api/printk-basics.html)
+
+Files:
+- [`Makefile`](https://github.com/Nimpoo/little-penguin-1/blob/6d2d5c52c915009b0af25ce8ce98b20db703838f/assignment01/Makefile)
+- [`hello_world.c`](https://github.com/Nimpoo/little-penguin-1/blob/6d2d5c52c915009b0af25ce8ce98b20db703838f/assignment01/hello_world.c)
