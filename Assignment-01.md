@@ -1,5 +1,7 @@
 # Creation and loading of a "Hello, world!" kernel module
 
+### 
+
 ## What is a *kernel module*?
 
 For understanding what a *kernel module* is, we need to know first what is a **_Loadable Kernel Module_** (LKM) in software engineering.
@@ -122,8 +124,18 @@ lsmod | grep hello_world
 
 ![Armstrong and Solid Snake handshake](assets/mg_rising.gif)
 
-# Sources:
+# Sources
 
 - [Loadable Kernel Module - Wikipedia](https://en.wikipedia.org/wiki/Loadable_kernel_module#Linux)
 - [The Linux Kernel Module Programming Guide](https://tldp.org/LDP/lkmpg/2.6/html/index.html)
 - [Building External Modules - Linux Kernel Documentation](https://docs.kernel.org/kbuild/modules.html)
+
+Commands:
+- [`lsmod`](https://www.man7.org/linux/man-pages/man8/lsmod.8.html)
+- [`insmod`](https://www.man7.org/linux/man-pages/man8/insmod.8.html)
+- [`rmmod`](https://www.man7.org/linux/man-pages/man8/rmmod.8.html)
+- [`modinfo`](https://www.man7.org/linux/man-pages/man8/modinfo.8.html)
+- [`dmesg`](https://www.man7.org/linux/man-pages/man1/dmesg.1.html)
+
+Function:
+- [`printk()`](https://www.kernel.org/doc/html/latest/core-api/printk-basics.html)
