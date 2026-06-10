@@ -198,7 +198,7 @@ $
 
 # Assignment 01 - Done ✅
 
-![Armstrong and Solid Snake handshake](assets/mg_rising.gif)
+![Armstrong and Raiden handshake](assets/mg_rising.gif)
 
 # Sources
 
