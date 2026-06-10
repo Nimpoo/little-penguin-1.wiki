@@ -29,7 +29,7 @@ git commit -S -m \"Adding \`EXTRAVERSION\` to \`-thor_kernel\`\"
 git format-patch HEAD^
 ```
 
-## \`git format-patch\` command
+## `git format-patch` command
 
 The `git format-patch` command is used to create a patch file from a commit or a range of commits. It generates a file with the `.patch` extension that contains the changes made in the specified commit(s). It's commonly used for e-mailing patches to maintainers or sharing changes with other developers. The generated patch file includes the commit message, author information, and the actual changes in a format that can be applied to another repository using `git am` or `git apply`.
 
