@@ -105,17 +105,17 @@ At his stage, it's complicated to me to explain how to write a `udev rule`, so l
 In this output, we can see the attributes of the device, such as `KERNEL`, `SUBSYSTEM`, `ATTRS{id/vendor}`, and `ATTRS{id/product}`. We can use these attributes to write our `udev rule` to auto-load the kernel module when the USB keyboard is plugged in for example, but for staying simple, we will do a `udev rule` that will auto-load the kernel module when any USB keyboard is plugged in.
 ```rules
 SUBSYSTEM=="input", ACTION=="add", ENV{ID_BUS}=="usb", ENV{ID_INPUT_KEYBOARD}=="1", \
-RUN+="/usr/sbin/insmod /home/mayoub/assignment04/hello_world.ko"
+RUN+="/usr/sbin/insmod /home/mayoub/assignment04/hello_world_rules.ko"
 
 SUBSYSTEM=="input", ACTION=="remove", ENV{ID_BUS}=="usb", ENV{ID_INPUT_KEYBOARD}=="1", \
-RUN+="/usr/sbin/rmmod hello_world"
+RUN+="/usr/sbin/rmmod hello_world_rules"
 ```
 
 - `SUBSYSTEM=="input"`: This condition matches devices that belong to the "input" subsystem, which includes input devices like keyboards, mice, and touchscreens.
 - `ACTION=="add"`: This condition matches when a device is added to the system.
 - `ENV{ID_BUS}=="usb"`: This condition matches devices that are connected via the USB bus. It ensures that the rule only applies to USB input devices.
 - `ENV{ID_INPUT_KEYBOARD}=="1"`: This condition matches devices that are identified as keyboards. The `ID_INPUT_KEYBOARD` environment variable is set to "1" for keyboard devices, it means that the rule will only apply to USB keyboards.
-- `RUN+="/usr/sbin/insmod /home/mayoub/assignment04/hello_world.ko"`: This action specifies the command to run when the conditions are met. In this case, it runs the `insmod` command to insert the `hello_world.ko` kernel module located at `/home/mayoub/assignment04/`.
+- `RUN+="/usr/sbin/insmod /home/mayoub/assignment04/hello_world_rules.ko"`: This action specifies the command to run when the conditions are met. In this case, it runs the `insmod` command to insert the `hello_world_rules.ko` kernel module located at `/home/mayoub/assignment04/`.
 > The `udevadm` command is used to manage device events and trigger actions based on the rules defined in the udev configuration files, by reading its `man` page, you can constat and learn a lot of things about `udev` and how it works: [`udevadm`](https://www.man7.org/linux/man-pages/man8/udevadm.8.html).
 
 We have our `udev rule` written, we have to reload the `systemd-udevd` service to apply the new rule:
@@ -142,17 +142,17 @@ $ dmesg | tail -9
 [14646.373235] usb 1-2: SerialNumber: 68284-0000:00:05.0-2
 [14646.374434] input: QEMU QEMU USB Keyboard as /devices/pci0000:00/0000:00:05.0/usb1/1-2/1-2:1.0/0003:0627:0001.0006/input/input9
 [14646.449507] hid-generic 0003:0627:0001.0006: input,hidraw0: USB HID v1.11 Keyboard [QEMU QEMU USB Keyboard] on usb-0000:00:05.0-2/input0
-[14646.463556] Hello, world!
+[14646.463556] Hello, USB Keyboard!
 $ 
 ```
 
-Great! The kernel module is successfully loaded when the USB keyboard is plugged in, and we can see the "Hello, world!" message in the kernel logs.
+Great! The kernel module is successfully loaded when the USB keyboard is plugged in, and we can see the "Hello, USB Keyboard!" message in the kernel logs.
 
 We can obviously check with `lsmod` command if the kernel module is loaded:
 ```bash
 $ lsmod
 Module                  Size  Used by
-hello_world            12288  0
+hello_world_rules            12288  0
 vfat                   24576  1
 efivarfs               28672  1
 $ 
@@ -166,7 +166,7 @@ Now let's unplug the virtual QEMU USB keyboard from the QEMU monitor:
 ```bash
 $ dmesg | tail -2
 [15028.084357] usb 1-2: USB disconnect, device number 7
-[15028.151535] Goodbye, world!
+[15028.151535] Goodbye, USB Keyboard!
 $ 
 ```
 
