@@ -100,7 +100,7 @@ At his stage, it's complicated to me to explain how to write a `udev rule`, so l
     ATTRS{power/runtime_status}=="unsupported"
 ...
 ```
-> A great sage from an unknown era in a far away land once said: "If you want to search something about devices, check the `/dev` directory.
+> A great sage from an unknown era in a far away land once said: "If you want to search something about devices, check the `/dev` directory."
 
 In this output, we can see the attributes of the device, such as `KERNEL`, `SUBSYSTEM`, `ATTRS{id/vendor}`, and `ATTRS{id/product}`. We can use these attributes to write our `udev rule` to auto-load the kernel module when the USB keyboard is plugged in for example, but for staying simple, we will do a `udev rule` that will auto-load the kernel module when any USB keyboard is plugged in.
 ```rules
