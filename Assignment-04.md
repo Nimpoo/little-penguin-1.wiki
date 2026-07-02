@@ -187,10 +187,19 @@ I hadn't go really through the `udev` rules and how to write them, but I think I
 
 # Sources
 
+Documentation:
 - [QEMU - System Emulation - Device Emulation - USB Emulation](https://www.qemu.org/docs/master/system/devices/usb.html)
-- [QEMU - System Emulation - QEMU Monitor](https://www.qemu.org/docs/master/system/monitor.html) (for more concise information about the QEMU monitor: [QEMU QED - Using the QEMU Monitor](https://eaasi.gitlab.io/program_docs/qemu-qed/usage/qemu_monitor/))
+- [QEMU - System Emulation - QEMU Monitor](https://www.qemu.org/docs/master/system/monitor.html) (for more concise information about the QEMU monitor: [QEMU QED - Using the QEMU Monitor](https://eaasi.gitlab.io/program_docs/qemu-qed/usage/qemu_monitor/))<br />
 - [The Linux Device Model](https://static.lwn.net/images/pdf/LDD3/ch14.pdf)
 - [Zeren Li - Udev rules tutorial](https://lizerengeorge.com/posts/2024/09/udev1/)
 - [Tutorial on how to write basic udev rules in Linux](https://linuxconfig.org/tutorial-on-how-to-write-basic-udev-rules-in-linux)
 - [How to Use Udev for Device Detection and Management in Linux](https://www.tecmint.com/udev-for-device-detection-management-in-linux/)
+
+Command:
 - [`udevadm`](https://www.man7.org/linux/man-pages/man8/udevadm.8.html)
+
+Files:
+- [`start_lfs_efi_interactive.sh`](https://github.com/Nimpoo/little-penguin-1/blob/f2319c5af8fdbb7602406f3f17b4f33a8ccfe98d/assignment04/start_lfs_efi_interactive.sh)
+- `udev rule` file: [`99-auto-load-hello-world-kbd-input.rules`](https://github.com/Nimpoo/little-penguin-1/blob/f2319c5af8fdbb7602406f3f17b4f33a8ccfe98d/assignment04/99-auto-load-hello-world-kbd-input.rules)
+- [`hello_world_rules.c`](https://github.com/Nimpoo/little-penguin-1/blob/f2319c5af8fdbb7602406f3f17b4f33a8ccfe98d/assignment04/hello_world_rules.c)
+- [`Makefile`](https://github.com/Nimpoo/little-penguin-1/blob/f2319c5af8fdbb7602406f3f17b4f33a8ccfe98d/assignment04/hello_world_rules.c)
