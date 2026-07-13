@@ -32,7 +32,7 @@ cp -iv .config /boot/config-7.0-nimpo
 grub-mkconfig -o /boot/grub/grub.cfg
 ```
 
-> You can create directly a `grub.cfg` file in the `/boot/grub` directory without using `grub-mkconfig`. For a more manual approach or understanding of how GRUB works. You can see more information about GRUB configuration I used for my *LFS* system: [`ft_linux - V. Making The LFS System Bootable`](https://github.com/Nimpoo/ft_linux/wiki/V-%E2%80%90-Making-The-LFS-System-Bootable#43---installation-and-configuration-of-grub2) (GRUB2 configuration part). Additionally, you can add manually the new entry in your `grub.cfg` file.
+> You can create directly a `grub.cfg` file in the `/boot/grub` directory without using `grub-mkconfig`. For a more manual approach or understanding of how GRUB works. You can see more information about GRUB configuration I used for my *LFS* system: [`ft_linux` - V. Making The LFS System Bootable](https://github.com/Nimpoo/ft_linux/wiki/V-%E2%80%90-Making-The-LFS-System-Bootable#43---installation-and-configuration-of-grub2) (GRUB2 configuration part). Additionally, you can add manually the new entry in your `grub.cfg` file.
 
 <u>And now, we can reboot the system and choose the new kernel entry in the GRUB menu to boot with our custom kernel.</u>
 
@@ -55,3 +55,20 @@ dmesg
 # Assignment 00 - Done ✅
 
 ![Armstrong and Raiden handshake](assets/mg_rising.gif)
+
+# Sources
+
+Documentation:
+- [Linux From Scratch - Chapter 10. Making the LFS System Bootable - 10.3. Linux](https://www.linuxfromscratch.org/lfs/view/systemd/chapter10/kernel.html)
+- [Linux From Scratch - Chapter 10. Making the LFS System Bootable - 10.4. Using GRUB to Set Up the Boot Process](https://www.linuxfromscratch.org/lfs/view/systemd/chapter10/grub.html)
+- [Nimpoo/ft_linux wiki - V. Making The LFS System Bootable](https://github.com/Nimpoo/ft_linux/wiki/V-%E2%80%90-Making-The-LFS-System-Bootable)
+- [Docs Kernel - Lockless Ring Buffer Design](https://docs.kernel.org/trace/ring-buffer-design.html)
+
+Files:
+- [Linux Kernel 7.0 release](https://git.kernel.org/pub/scm/linux/kernel/git/torvalds/linux.git/tag/?h=v7.0)
+- [`.config` file](https://github.com/Nimpoo/little-penguin-1/blob/6d2d5c52c915009b0af25ce8ce98b20db703838f/.config)
+
+Commands:
+- [`grub-mkconfig`](https://manpages.debian.org/unstable/grub2-common/grub-mkconfig.8.en.html)
+- [`journalctl`](https://www.man7.org/linux/man-pages/man1/journalctl.1.html)
+- [`dmesg`](https://www.man7.org/linux/man-pages/man1/dmesg.1.html)
