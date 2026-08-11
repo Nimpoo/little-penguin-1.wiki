@@ -27,13 +27,183 @@ A **Character Device Driver** has a *major number* and a *minor number*, which a
 
 <u>From now, we have the minimum to understand what a **Misc Character Device Driver** is, before going through the conception of it.</u>
 
-A **Misc Character Device Driver** is a type of character device driver that provides a simple interface for communicating with *miscellaneous* devices ("misc" for "miscellaneous"), which are devices that do not fit into any other category of device drivers. It allows the operating system to communicate with these devices through special files in the `/dev` directory, and it can be accessed using standard file operations such as read, write, and ioctl.
+A **Misc Character Device Driver** is a type of character device driver that provides a simple interface for communicating with *miscellaneous* devices ("misc" for "miscellaneous"), which can be any type of devices. It allows the operating system to communicate with these devices through special files in the `/dev` directory, and it can be accessed using standard file operations such as read, write, and ioctl.
+
+In comparation of **Character Device Driver**, a **Misc Character Device Driver** has a fixed major number `10`, which is reserved for miscellaneous devices, the minor number is user-defined. And the device file is automatically created in the `/dev` directory, whereas for a **Character Device Driver** you have to create the device file manually.
+
+## Writing a Misc Character Device Driver
+
+We can take our previous "Hello, keyboard!" kernel module and modify it to be a **Misc Character Device Driver**.
+
+### 1. Create a `struct miscdevice` and fill it with the following fields
+
+```c
+#include <linux/miscdevice.h>
+
+static struct miscdevice fortytwo_misc_device = {
+		.minor = MISC_DYNAMIC_MINOR,  // Use dynamic minor number
+		.name = "fortytwo",           // Name of the device
+		.fops = &hello_fops,          // Pointer to file operations structure
+};
+```
+
+We have to create a `struct miscdevice` and fill it with the following fields:
+```c
+struct miscdevice {
+	int minor;
+	const char *name;
+	struct file_operations *fops;
+	struct miscdevice *next, *prev;
+};
+```
+- **`minor`**: The minor number of the device. If set to `MISC_DYNAMIC_MINOR`, the kernel will assign a dynamic minor number to the device, it's recommended to put this macro because every misc driver need to have a different minor number. This integer is the link between the device file and the driver, and it is used to identify the specific device instance.
+- **`name`**: The name of the device. This is used to create the device file in the `/dev` directory, and it should be unique for each device. The name is also used to identify the device in the kernel log messages.
+- **`fops`**: A pointer to a `struct file_operations` that defines the file operations for the device. This structure contains function pointers for the various file operations that can be performed on the device, such as open, read, write, and ioctl. The `fops` field is used to associate the device with its corresponding file operations, allowing the kernel to handle requests for the device appropriately (the `struct file_operations` will be explained better with its writting in the misc driver we actually write). For more information: [EmbeTroniX - Cdev structure and File Operations – Linux Device Driver Tutorial Part 6](https://embetronicx.com/tutorials/linux/device-drivers/cdev-structure-and-file-operations-of-character-drivers/).
+- **`next`** and **`prev`**: Pointers to manage the linked list of miscellaneous devices. These fields are used internally by the kernel to maintain a list of all registered miscellaneous devices, allowing for efficient management and lookup of devices.
+
+### 2. Register and deregister the device with the kernel
+
+```c
+static int __init my_init(void) {
+	int status;
+
+	printk(KERN_INFO "fortytwo_misc_device - Hello, misc device!\n");
+	status = misc_register(&fortytwo_misc_device); // Register the device with the kernel, return 0 on success, negative error code on failure
+	if (status) {
+		printk(KERN_ERR "fortytwo_misc_device - Unable to register misc device.\n");
+		return status;
+	}
+	return 0;
+}
+```
+The `misc_register()` function is used to register the miscellaneous device with the kernel. It takes a pointer to the `struct miscdevice` as an argument and returns 0 on success or a negative `errno` code on failure. If the registration is successful, the device will be available for use, and the kernel will create a corresponding device file in the `/dev` directory.
+
+```c
+static void __exit my_exit(void) {
+	printk(KERN_INFO "fortytwo_misc_device - Goodbye, misc device!\n");
+	misc_deregister(&fortytwo_misc_device); // Deregister the device from the kernel
+}
+```
+`misc_deregister()` function is used to deregister the miscellaneous device from the kernel. It takes a pointer to the `struct miscdevice` as an argument and removes the device from the kernel's list of registered devices. After deregistration, the device will no longer be available for use, and the corresponding device file in the `/dev` directory will be removed. It returns nothing.
+
+### 3. Implement the file operations for the device
+
+```c
+static const struct file_operations fops = {
+	.owner = THIS_MODULE,
+	.read = my_read,
+	.write = my_write,
+	.open = my_open,
+	.release = my_close,
+}
+```
+`file_operations` is a structure that looks like this:
+```c
+struct file_operations {
+    struct module *owner;
+    loff_t (*llseek) (struct file *, loff_t, int);
+    ssize_t (*read) (struct file *, char __user *, size_t, loff_t *);
+    ssize_t (*write) (struct file *, const char __user *, size_t, loff_t *);
+    ssize_t (*read_iter) (struct kiocb *, struct iov_iter *);
+    ssize_t (*write_iter) (struct kiocb *, struct iov_iter *);
+    int (*iterate) (struct file *, struct dir_context *);
+    int (*iterate_shared) (struct file *, struct dir_context *);
+    unsigned int (*poll) (struct file *, struct poll_table_struct *);
+    long (*unlocked_ioctl) (struct file *, unsigned int, unsigned long);
+    long (*compat_ioctl) (struct file *, unsigned int, unsigned long);
+    int (*mmap) (struct file *, struct vm_area_struct *);
+    int (*open) (struct inode *, struct file *);
+    int (*flush) (struct file *, fl_owner_t id);
+    int (*release) (struct inode *, struct file *);
+    int (*fsync) (struct file *, loff_t, loff_t, int datasync);
+    int (*fasync) (int, struct file *, int);
+    int (*lock) (struct file *, int, struct file_lock *);
+    ssize_t (*sendpage) (struct file *, struct page *, int, size_t, loff_t *, int);
+    unsigned long (*get_unmapped_area)(struct file *, unsigned long, unsigned long, unsigned long, unsigned long);
+    int (*check_flags)(int);
+    int (*flock) (struct file *, int, struct file_lock *);
+    ssize_t (*splice_write)(struct pipe_inode_info *, struct file *, loff_t *, size_t, unsigned int);
+    ssize_t (*splice_read)(struct file *, loff_t *, struct pipe_inode_info *, size_t, unsigned int);
+    int (*setlease)(struct file *, long, struct file_lock **, void **);
+    long (*fallocate)(struct file *file, int mode, loff_t offset,
+              loff_t len);
+    void (*show_fdinfo)(struct seq_file *m, struct file *f);
+#ifndef CONFIG_MMU
+    unsigned (*mmap_capabilities)(struct file *);
+#endif
+    ssize_t (*copy_file_range)(struct file *, loff_t, struct file *,
+            loff_t, size_t, unsigned int);
+    int (*clone_file_range)(struct file *, loff_t, struct file *, loff_t,
+            u64);
+    ssize_t (*dedupe_file_range)(struct file *, u64, u64, struct file *,
+            u64);
+};
+```
+It's scary... But we don't need to implement all of them, we can implement only the ones we need. The most common ones are:
+- **`struct module *owner`** (*`owner`*): This is not an operation, but a pointer to the module that owns the file operations. It is used to prevent the module from being unloaded while it is in use. The `THIS_MODULE` macro (initialized in `<linux/module.h>`) is used to set this field to the current module.
+- **`ssize_t (*read) (struct file *, char __user *, size_t, loff_t *)`** (*`read`*): This is used to retrieve data from the device. It should return the number of bytes read or a negative error code on failure. A null pointer in this position causes the read system call to fail with `-EINVAL` (“Invalid argument”).
+- **`ssize_t (*write) (struct file *, const char __user *, size_t, loff_t *)`** (*`write`*): It used to send data to the device. If `NULL`, `-EINVAL` is returned to the program calling the write system call. The return value, if non-negative, represents the number of bytes successfully written.
+- **`int (*open) (struct inode *, struct file *)`** (*`open`*): This is called when the device file is opened. It should return 0 on success or a negative error code on failure.
+- **`int (*release) (struct inode *, struct file *)`** (*`release`*): This is called when the device file is closed. It should return 0 on success or a negative error code on failure.
+
+And now we can implement the file operations for our device. Let's begin by implementing the `open` and `release` functions:
+
+```c
+static int my_open(struct inode *inode, struct file *file) {
+	printk(KERN_INFO "fortytwo_misc_device [%d, %d] - my_open() called\n", iminor(inode), imajor(inode));
+	return 0;
+}
+
+static int my_close(struct inode *inode, struct file *file) {
+	printk(KERN_INFO "fortytwo_misc_device [%d, %d] - my_close() called\n", iminor(inode), imajor(inode));
+	return 0;
+}
+```
+`iminor()` and `imajor()` are macros that retrieve the minor and major numbers from the `struct inode` respectively. These numbers are used to identify the specific device instance being accessed.
+
+```c
+#define LOGIN_SIZE 6
+#define LOGIN "mayoub"
+
+static ssize_t my_write(struct file *file, char __user *user_buf, size_t user_len, loff_t *ppos) {
+	char buf[LOGIN_SIZE];
+
+	if (user_len > LOGIN_SIZE) {
+		printk(KERN_ERR "fortytwo_misc_device - my_write() called with: user_len > LOGIN_SIZE.\n");
+		return -EINVAL;
+	}
+
+	if (copy_from_user(buf, user_buf, user_len)) {
+		printk(KERN_ERR "fortytwo_misc_device - my_write() called with: copy_from_user() failed.\n");
+		return -EFAULT;
+	}
+
+	if (memcmp(buf, LOGIN, LOGIN_SIZE) != 0) {
+		printk(KERN_INFO "fortytwo_misc_device - my_write() called with incorrect login.\n");
+		return -EINVAL;
+	}
+
+	printk(KERN_INFO "fortytwo_misc_device - my_write() called\n");
+	return user_len;
+}
+```
+The goal of the `my_write()` function is to check if the user input matches a predefined login string.
+- Checks if the length of the user input exceeds the defined `LOGIN_SIZE`. If it does, it returns an error code `-EINVAL`.
+- Uses `copy_from_user()` to safely copy data from user space to kernel space. If this operation fails, it returns an error code `-EFAULT`. `copy_from_user()` is a kernel function that safely copies data from user space to kernel space, handling any potential issues with memory access, the user write from the user space, and for security reasons, the kernel cannot directly access user space memory, so this function is used to perform the copy operation safely.
+- Compares the copied data with the predefined login string using `memcmp()`. If they do not match, it returns an error code `-EINVAL`.
+- If all checks pass, it logs a message indicating that the write operation was successful and returns the length of the user input.
+> `-EINVAL` is a standard error code in Linux that stands for "Invalid argument." It is used to indicate that a function received an argument that is not valid or appropriate for the operation being performed. `-EFAULT` is another standard error code in Linux that stands for "Bad address."
+
+```c
+static ssize_t my_read(struct file *file, char __user *user_buf, size_t user_len, loff_t *ppos) {
+	
+}
+```
 
 
 
 
 
-miscellaneous
 
 
 
@@ -54,3 +224,10 @@ Documentation:
 > Tutorial from the beginning: [EmbeTroniX - Linux Device Driver Tutorial – Part 1 | Introduction](https://embetronicx.com/tutorials/linux/device-drivers/linux-device-driver-part-1-introduction/)
 - [Let's code a Linux Driver - 27: Misc device - The easy way to use device files in a LKM](https://youtu.be/kX7Mqw_e3JA?si=bOYKuvnPMcR91IC2) - [Johannes 4GNU_Linux](https://youtube.com/@johannes4gnu_linux96?si=lkYIPMEJKNMFz5W4)
 > The full playlist: [Let's code a Linux Driver](https://www.youtube.com/watch?v=DZrb9oSEzlU&list=PLCGpd0Do5-I3b5TtyqeF1UdyD4C-S-dMa)
+- [Docs Kernel - Generic Error Codes](https://docs.kernel.org/userspace-api/media/gen-errors.html)
+
+Functions:
+- [`copy_from_user()`](https://manpages.debian.org/testing/linux-manual-4.8/__copy_from_user.9.en.html)
+
+Files:
+- 
