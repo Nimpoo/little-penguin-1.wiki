@@ -95,7 +95,7 @@ static const struct file_operations fops = {
 	.write = my_write,
 	.open = my_open,
 	.release = my_close,
-}
+};
 ```
 `file_operations` is a structure that looks like this:
 ```c
@@ -196,25 +196,188 @@ The goal of the `my_write()` function is to check if the user input matches a pr
 
 ```c
 static ssize_t my_read(struct file *file, char __user *user_buf, size_t user_len, loff_t *ppos) {
-	
+	if (!user_buf) {
+		printk(KERN_ERR "fortytwo_misc_device - my_read() called with: user_buf is NULL.\n");
+		return -EINVAL;
+	}
+
+	if (*ppos >= LOGIN_SIZE) {
+		printk(KERN_INFO "fortytwo_misc_device - my_read() called with: *ppos >= LOGIN_SIZE.\n");
+		return 0; // EOF
+	}
+
+	int len = user_len < LOGIN_SIZE - *ppos ? user_len : LOGIN_SIZE - *ppos;
+
+	if (copy_to_user(user_buf, LOGIN + *ppos, len)) {
+		printk(KERN_ERR "fortytwo_misc_device - my_read() called with: copy_to_user() failed.\n");
+		return -EFAULT;
+	}
+
+	printk(KERN_INFO "fortytwo_misc_device - my_read() called\n");
+	*ppos += len;
+	return len;
 }
 ```
+- The `my_read()` function is responsible for reading data from the device and sending it to user space.
+- It first checks if the `user_buf` pointer is `NULL`. If it is, it returns an error code `-EINVAL`. If it's `NULL`, it means that the user space program did not provide a valid buffer to store the read data.
+- It then checks if the current position (`*ppos`) is greater than or equal to `LOGIN_SIZE`. If it is, it returns 0, indicating that the end of the file (EOF) has been reached. If not, it calculates the number of bytes to read based on the remaining data and the requested length.
+- It uses `copy_to_user()` to safely copy data from kernel space to user space. If this operation fails, it returns an error code `-EFAULT`. `copy_to_user()` is a kernel function that safely copies data from kernel space to user space, handling any potential issues with memory access. The kernel cannot directly access user space memory, so this function is used to perform the copy operation safely.
+- If the copy operation is successful, updates the current position (`*ppos`) by the number of bytes read, and returns the number of bytes read.
 
+## The final code of the Misc Character Device Driver
 
+```c
+// SPDX-License-Identifier: GPL-2.0 OR MIT
 
+#include <linux/init.h>
+#include <linux/module.h>
+#include <linux/kernel.h>
+#include <linux/miscdevice.h>
 
+MODULE_LICENSE("GPL");
+MODULE_AUTHOR("Marwan AYOUB");
+MODULE_DESCRIPTION("A simple Linux misc character device driver");
 
+#define LOGIN_SIZE 6
+#define LOGIN "mayoub"
 
+static ssize_t my_write(struct file *file, const char __user *user_buf, size_t user_len, loff_t *ppos)
+{
+	char buf[LOGIN_SIZE];
 
+	if (user_len != LOGIN_SIZE) {
+		pr_err("fortytwo_misc_device - My write function called with incorrect login length.\n");
+		return -EINVAL;
+	}
 
+	if (copy_from_user(buf, user_buf, user_len)) {
+		pr_err("fortytwo_misc_device - Copy from user failed.\n");
+		return -EFAULT;
+	}
 
+	if (memcmp(buf, LOGIN, LOGIN_SIZE) != 0) {
+		pr_err("fortytwo_misc_device - Incorrect login.\n");
+		return -EINVAL;
+	}
 
+	pr_info("fortytwo_misc_device - My write called.\n");
+	return user_len;
+}
 
+static ssize_t my_read(struct file *file, char __user *user_buf, size_t user_len, loff_t *ppos)
+{
+	if (!user_buf) {
+		pr_err("fortytwo_misc_device - My read function called with a NULL user' buffer.\n");
+		return -EINVAL;
+	}
 
+	if (*ppos >= LOGIN_SIZE) {
+		pr_info("fortytwo_misc_device - My read function called but all the data has been read.\n");
+		return 0; // EOF
+	}
 
+	int len = user_len < LOGIN_SIZE - *ppos ? user_len : LOGIN_SIZE - *ppos;
 
+	if (copy_to_user(user_buf, LOGIN + *ppos, len)) {
+		pr_err("fortytwo_misc_device - Copy to user failed.\n");
+		return -EFAULT;
+	}
 
+	pr_info("fortytwo_misc_device - My read called.\n");
+	*ppos += len;
+	return len;
+}
 
+static int my_open(struct inode *inode, struct file *file)
+{
+	pr_info("fortytwo_misc_device [%d, %d] - My open called.\n", iminor(inode), imajor(inode));
+	return 0;
+}
+
+static int my_close(struct inode *inode, struct file *file)
+{
+	pr_info("fortytwo_misc_device [%d, %d] - My close called.\n", iminor(inode), imajor(inode));
+	return 0;
+}
+
+static const struct file_operations hello_fops = {
+	.owner = THIS_MODULE,
+	.read = my_read,
+	.write = my_write,
+	.open = my_open,
+	.release = my_close,
+};
+
+static struct miscdevice fortytwo_misc_device = {
+		.minor = MISC_DYNAMIC_MINOR,  // Use dynamic minor number
+		.name = "fortytwo",           // Name of the device
+		.fops = &hello_fops,          // Pointer to file operations structure
+};
+
+static int __init my_init(void)
+{
+	int status;
+
+	pr_info("fortytwo_misc_device - Hello, misc device!\n");
+
+	// Register the device with the kernel, return 0 on success, negative error code on failure
+	status = misc_register(&fortytwo_misc_device);
+	if (status) {
+		pr_err("fortytwo_misc_device - Unable to register misc device.\n");
+		return status;
+	}
+	return 0;
+}
+
+static void __exit my_exit(void)
+{
+	pr_info("fortytwo_misc_device - Goodbye, misc device!\n");
+	misc_deregister(&fortytwo_misc_device); // Deregister the device from the kernel
+}
+
+module_init(my_init);
+module_exit(my_exit);
+```
+> Everything was normalized.
+
+Time to compile and test our Misc Character Device Driver.
+
+```bash
+$ make
+$ insmod fortytwo_misc_device.ko
+$ ls -la /dev/fortytwo
+crw------- 1 root root 10, 258 Aug 12 13:36 /dev/fortytwo
+$ 
+```
+
+Ok the device file is created, now let's test it with the `cat` and `echo` commands.
+
+```bash
+$ echo -n "test" > /dev/fortytwo
+-bash: echo: write error: Invalid argument
+$ echo -n "mayoub" > /dev/fortytwo
+# The command success.
+$ cat /dev/fortytwo
+mayoub$ dmesg | tail -n 10
+[ 2408.370624] fortytwo_misc_device - Hello, misc device!
+[ 2477.169297] fortytwo_misc_device [258, 10] - My open called.
+[ 2477.169468] fortytwo_misc_device - My write function called with incorrect login length.
+[ 2477.169668] fortytwo_misc_device [258, 10] - My close called.
+[ 2484.345400] fortytwo_misc_device [258, 10] - My open called.
+[ 2484.345582] fortytwo_misc_device - My write called.
+[ 2484.345680] fortytwo_misc_device [258, 10] - My close called.
+[ 2518.413952] fortytwo_misc_device [258, 10] - My open called.
+[ 2518.415274] fortytwo_misc_device - My read called.
+[ 2518.415570] fortytwo_misc_device - My read function called but all the data has been read.
+[ 2518.415827] fortytwo_misc_device [258, 10] - My close called.
+$ 
+```
+
+Ok everything is working as expected.
+
+# Assignment 05 - Done ✅
+
+![Armstrong and Raiden handshake](assets/mg_rising.gif)
 
 # Sources
 
@@ -224,10 +387,13 @@ Documentation:
 > Tutorial from the beginning: [EmbeTroniX - Linux Device Driver Tutorial – Part 1 | Introduction](https://embetronicx.com/tutorials/linux/device-drivers/linux-device-driver-part-1-introduction/)
 - [Let's code a Linux Driver - 27: Misc device - The easy way to use device files in a LKM](https://youtu.be/kX7Mqw_e3JA?si=bOYKuvnPMcR91IC2) - [Johannes 4GNU_Linux](https://youtube.com/@johannes4gnu_linux96?si=lkYIPMEJKNMFz5W4)
 > The full playlist: [Let's code a Linux Driver](https://www.youtube.com/watch?v=DZrb9oSEzlU&list=PLCGpd0Do5-I3b5TtyqeF1UdyD4C-S-dMa)
+- [Null device `/dev/null`](https://en.wikipedia.org/wiki/Null_device)
 - [Docs Kernel - Generic Error Codes](https://docs.kernel.org/userspace-api/media/gen-errors.html)
 
 Functions:
 - [`copy_from_user()`](https://manpages.debian.org/testing/linux-manual-4.8/__copy_from_user.9.en.html)
+- [`copy_to_user()`](https://manpages.debian.org/testing/linux-manual-4.8/__copy_to_user.9.en.html)
 
 Files:
-- 
+- [`hello_misc_device.c`](https://github.com/Nimpoo/little-penguin-1/blob/21851b5086954f7ecfa960cec877a919cac33222/assignment05/hello_misc_device.c)
+- [`Makefile`](https://github.com/Nimpoo/little-penguin-1/blob/21851b5086954f7ecfa960cec877a919cac33222/assignment05/Makefile)
