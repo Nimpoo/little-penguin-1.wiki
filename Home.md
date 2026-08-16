@@ -21,7 +21,7 @@ The project is divided into 9 sections (called `assignments{0..9}`), each contai
 - [<u>Assignment 03</u>](https://github.com/Nimpoo/little-penguin-1/wiki/Assignment-03): Linux Kernel Coding Style
 - [<u>Assignment 04</u>](https://github.com/Nimpoo/little-penguin-1/wiki/Assignment-04): **Auto-loading** of a kernel module for a **USB keyboard**
 - [<u>Assignment 05</u>](https://github.com/Nimpoo/little-penguin-1/wiki/Assignment-05): Misc Character Device Driver
-- [<u>Assignment 06</u>](https://github.com/Nimpoo/little-penguin-1/wiki/Assignment-06): *🚧 SECTION UNDER DEVELOPMENT 🚧*
+- [<u>Assignment 06</u>](https://github.com/Nimpoo/little-penguin-1/wiki/Assignment-06): Linux Next
 - [<u>Assignment 07</u>](https://github.com/Nimpoo/little-penguin-1/wiki/Assignment-07): *🚧 SECTION UNDER DEVELOPMENT 🚧*
 - [<u>Assignment 08</u>](https://github.com/Nimpoo/little-penguin-1/wiki/Assignment-08): *🚧 SECTION UNDER DEVELOPMENT 🚧*
 - [<u>Assignment 09</u>](https://github.com/Nimpoo/little-penguin-1/wiki/Assignment-09): *🚧 SECTION UNDER DEVELOPMENT 🚧*
