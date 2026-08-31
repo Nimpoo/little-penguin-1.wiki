@@ -8,7 +8,8 @@ Linux Next is a Git repository that contains the latest development code for the
 Let's download and compile the latest Linux Next kernel source code.
 
 ```bash
-git clone --depth 1 --branch v7.0 --single-branch https://git.kernel.org/pub/scm/linux/kernel/git/next/linux-next.git
+# Clone the latest Linux Next kernel source code from the official repository
+git clone --depth 1 --single-branch https://git.kernel.org/pub/scm/linux/kernel/git/next/linux-next.git
 cd linux-next
 make mrproper
 
