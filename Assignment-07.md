@@ -163,6 +163,8 @@ Let's do something more complex now, while creating a kernel module which create
 
 We have multiple things to do, we can do everything in the same file but we don't, shame if I explain why.
 
+---
+
 ### Header
 
 First, let's write a header file, where our `dentry` structure will be defined, for the directory and the files.
@@ -197,15 +199,13 @@ extern struct mutex foo_mutex;
 
 - `extern const struct file_operations [id_fops - jiffies_fops - foo_fops];`: declares an external constant structure of type `file_operations` for the "id" file. This structure defines the file operations (read, write, etc.) for each file.
 
+---
+
 ### Main file
 
 `main.c`
 ```c
 // SPDX-License-Identifier: GPL-2.0 OR MIT
-#include <linux/module.h>
-#include <linux/kernel.h>
-#include <linux/debugfs.h>
-
 #include "assignment07.h"
 
 MODULE_LICENSE("GPL");
@@ -232,9 +232,14 @@ static int __init debugfs_init(void)
 
 static void __exit debugfs_exit(void)
 {
-    debugfs_remove_recursive(debugfs_data.dir);
-    kfree(debugfs_data);
+    if (debugfs_data) {
+        pr_info("DebugFS module - removing directory and files.\n");
+        debugfs_remove_recursive(debugfs_data.dir);
+        kfree(debugfs_data);
+    }
+    pr_info("DebugFS module exited.\n");
 }
+
 module_init(debugfs_init);
 module_exit(debugfs_exit);
 ```
@@ -248,9 +253,13 @@ module_exit(debugfs_exit);
 
 Okay, unitil now it was not really complicated, because we had all the theory. Time for the files now.
 
+---
+
 ### Id file
 
 We can create the `id` file in a separate file called `id.c`. We just need to copy the [`hello_misc_device.c`](https://github.com/Nimpoo/little-penguin-1/blob/21851b5086954f7ecfa960cec877a919cac33222/assignment05/hello_misc_device.c) file and make some adjustments.
+
+`id.c`:
 ```c
 // SPDX-License-Identifier: GPL-2.0 OR MIT
 
@@ -327,6 +336,7 @@ static const struct file_operations id_fops = {
 	.open = id_open,
 	.release = id_close,
 };
+
 EXPORT_SYMBOL(id_fops);
 ```
 - `__init` and `__exit` are removed because we don't need them anymore, the module is already initialized in the `main.c` file.
@@ -342,6 +352,8 @@ if (!debugfs_data.id_file) {
     return -ENOMEM;
 }
 ```
+
+---
 
 ### Jiffies file
 
@@ -359,10 +371,10 @@ So we need to define the file operations and its`file_operations` structure for 
 ```c
 // SPDX-License-Identifier: GPL-2.0 OR MIT
 
-#include <linux/init.h>
-#include <linux/module.h>
-#include <linux/kernel.h>
+#include <linux/types.h>
 #include <linux/jiffies.h>
+
+#include "assignment07.h"
 
 static int jiffies_open(struct inode *inode, struct file *file)
 {
@@ -383,7 +395,12 @@ static ssize_t jiffies_read(struct file *file, char __user *user_buf, size_t use
         return -EINVAL;
     }
 
-    
+    char buf[64];
+    u64 jiffies = get_jiffies_64();
+    int len = snprintf(buf, sizeof(buf), %llu, jiffies)
+
+	pr_info("jiffies_file debugfs - `id` read called.\n");
+    return simple_read_from_buffer(user_bu, user_len, ppos, buf, len);
 }
 
 static const struct file_operations jiffies_fops = {
@@ -392,20 +409,397 @@ static const struct file_operations jiffies_fops = {
     .open = jiffies_open,
     .release = jiffies_close,
 };
+
 EXPORT_SYMBOL(jiffies_fops);
 ```
+Start for the explanations:
+- `u64 jiffies = get_jiffies_64();`: retrieves the current value of the `jiffies` timer using the `get_jiffies_64()` function. This function returns a 64-bit unsigned integer representing the number of ticks that have occurred since the system booted.
+- `int len = snprintf(buf, sizeof(buf), %llu, jiffies)`: the `sprintf()` function is to format the `jiffies` value as a string and store it in the `buf` buffer. The format specifier `%llu` is used to print the 64-bit unsigned integer value of `jiffies`. The function returns the number of characters written to the buffer, which is stored in the `len` variable.
+```c
+int snprintf(char *str, size_t size, const char *format, ...)
+```
 
+- `return simple_read_from_buffer(user_bu, user_len, ppos, buf, len);`: reads the formatted `jiffies` value from the `buf` buffer and copies it to the user-space buffer (`user_buf`). The `simple_read_from_buffer()` function handles the reading operation, taking care of the user-space buffer size and the current file position (`ppos`). It returns the number of bytes read or an error code if the operation fails.
+```c
+ssize_t simple_read_from_buffer(void __user *to, size_t count, loff_t *ppos, const void *from, size_t available)
+```
 
+> *During my research and doing this assignment, I was so confused of **how** we create "files" like that and interact with them differently as usual files. <u>In **Unix**, everything is a file</u>, but not all files are the same. The files we create in the `debugfs` file system are virtual files, and they are not stored on disk. In the other side, regular files are stored on disk and have a physical representation. The virtual files in `debugfs` are created and managed by the kernel, and they provide an interface to access kernel data structures and variables. The file operations we define for these virtual files allow us to customize how they behave when read or written to, enabling us to expose specific kernel information to user space in a controlled manner. <u>IMPORTANT</u>: keep always in mind what is **kernel space** and what is **user space**.*
+[Wikipedia - User Space and Kernel Space](https://en.wikipedia.org/wiki/User_space_and_kernel_space)
 
+---
 
+### Foo file
 
+The `foo` file need to:
+- be writable root-only and up to one page (4096 bytes or 4 kilobytes)
+- be readable by any users
+- return the last value written to it when readed
+- lock to handle concurrent read/write operations
 
+First, construct our "template":
+```c
+// SPDX-License-Identifier: GPL-2.0 OR MIT
 
+#include <linux/types.h>
 
+#include "assignment07.h"
 
+static int foo_open(struct inode *inode, struct file *file)
+{
+    pr_info("foo_file [%d, %d] - `foo` open called.\n", iminor(inode), imajor(inode));
+    return 0;
+}
 
+static int foo_close(struct inode *inode, struct file *file)
+{
+    pr_info("foo_file [%d, %d] - `foo` close called.\n", iminor(inode), imajor(inode));
+    return 0;
+}
 
+static ssize_t foo_read(struct file *file, char __user *user_buf, size_t user_len, loff_t *ppos)
+{
+    
+}
 
+static ssize_t foo_write(struct file *file, const char __user *user_buf, size_t user_len, loff_t *ppos)
+{
+    
+}
+
+static const struct file_operations foo_fops = {
+    .owner = THIS_MODULE,
+    .read = foo_read,
+    .open = foo_open,
+    .release = foo_close,
+};
+
+EXPORT_SYMBOL(foo_fops);
+```
+Before implementing anything, let's review what is a **race condition** and why we need to lock the `foo` file operations.
+It is a situation that occurs when multiple threads or processes access shared resources concurrently, and the final outcome depends on the timing of their execution. In our case, if multiple users try to read or write to the `foo` file at the same time, it can lead to inconsistent or unexpected results. For example, if one user is writing a value to the `foo` file while another user is reading from it, the reader may get a partially updated value or an incorrect value. To prevent this, we need to use a locking mechanism to ensure that only one thread can access the shared resource at a time. We have `semaphore`, `spinlock`, and in our case we will use `mutex`.
+
+- A `mutex` is a mutual exclusion lock, only one thread can hold the lock at a time. It prevents the simultaneous execution of a block of code by multiple threads that are running in a single or multiple processes.
+
+- A `mutex` is used as a synchronization primitive in situations where a resource has to be shared by multiple threads simultaneously.
+
+- A `mutex` has ownership, that means the thread that locks the mutex is the only one that can unlock it. If another thread tries to unlock the mutex, it will result in undefined behavior.
+
+In an operating system, a lot of resources are shared between multiple threads, so it can be really complex to handle the access to these resources: **it's multitasking, it is really useful but it can be really complex to handle**.
+
+Here's the `mutex` structure we will use (without the debugging field):
+```c
+struct mutex {
+    atomic_t        count;
+    spinlock_t      wait_lock;
+    struct list_head    wait_list;
+};
+```
+
+Let's retake ou `foo` file and begin by implementing our `mutex`:
+
+`foo.c`
+```c
+// SPDX-License-Identifier: GPL-2.0 OR MIT
+
+#include <linux/types.h>
+
+#include "assignment07.h"
+
+static char buf[PAGE_SIZE];
+static size_t len;
+struct mutex foo_mutex;
+
+static int foo_open(struct inode *inode, struct file *file)
+{
+    if (mutex_lock_interruptible(&foo_mutex)) {
+        pr_err("foo_file [%d, %d] - `foo` open function called but mutex lock failed.\n", iminor(inode), imajor(inode));
+        return -EINTR;
+    }
+
+    pr_info("foo_file [%d, %d] - `foo` open called.\n", iminor(inode), imajor(inode));
+
+    if (file->f_mode & FMODE_WRITE) {
+        pr_info("foo_file [%d, %d] - `foo` open function called with write permissions.\n", iminor(inode), imajor(inode));
+    }
+
+    if (file->f_mode & FMODE_READ) {
+        pr_info("foo_file [%d, %d] - `foo` open function called with read permissions.\n", iminor(inode), imajor(inode));
+    }
+
+    return 0;
+}
+
+static int foo_close(struct inode *inode, struct file *file)
+{
+    mutex_unlock(&foo_mutex);
+    pr_info("foo_file [%d, %d] - `foo` close called.\n", iminor(inode), imajor(inode));
+    return 0;
+}
+
+static ssize_t foo_read(struct file *file, char __user *user_buf, size_t user_len, loff_t *ppos)
+{
+    int ret = simple_read_from_buffer(user_buf, user_len, ppos, buf, len);
+
+    if (!ret) {
+        pr_info("foo_file debugfs - `foo` read function called but all the data has been read.\n");
+    } else if (ret < 0) {
+        pr_err("foo_file debugfs - `foo` read function failed.\n");
+    } else {
+        pr_info("foo_file debugfs - `foo` read function called, %d bytes read.\n", ret);
+    }
+
+    return ret;
+}
+
+static ssize_t foo_write(struct file *file, const char __user *user_buf, size_t user_len, loff_t *ppos)
+{
+    if (user_len + *ppos > PAGE_SIZE) {
+        pr_err("foo_file debugfs - `foo` write function called with a size greater than `PAGE_SIZE' (4096 bytes).\n");
+        return -EINVAL;
+    }
+
+    int ret = simple_write_to_buffer(buf, PAGE_SIZE, ppos, user_buf, user_len);
+
+    len = *ppos;
+    pr_info("foo_file debugfs - `foo` write function called, %d bytes written.\n", ret);
+    return ret;
+}
+
+static const struct file_operations foo_fops = {
+    .owner = THIS_MODULE,
+    .read = foo_read,
+    .open = foo_open,
+    .release = foo_close,
+};
+
+EXPORT_SYMBOL(foo_fops);
+```
+It can look a bit complicated, but it's not really, let's explain it:
+- `static char buf[PAGE_SIZE];`: declares a static character array named `buf` with a size of `PAGE_SIZE` (4096 bytes). This buffer will be used to store the data written to the `foo` file. `PAGE_SIZE` is a constant defined in the Linux kernel that represents the size of a memory page, which is typically 4096 bytes on most architectures.
+- `static size_t len;`: declares a static variable named `len` of type `size_t`, which will be used to keep track of the length of the data currently stored in the `buf` buffer. It is initialized to `0` by default, indicating that the buffer is initially empty.
+- `struct mutex foo_mutex;`: declares a `mutex` structure named `foo_mutex`, simply the mutex that will be used to synchronize access to the `foo` file.
+- `if (mutex_lock_interruptible(&foo_mutex))`: attempts to acquire the `foo_mutex` lock. If the lock is already held by another thread, the current thread will be put to sleep until the lock becomes available. If the thread is interrupted while waiting for the lock, the function returns a non-zero value, and an error message is printed, returning `-EINTR` to indicate that the operation was interrupted.
+```c
+int __sched mutex_lock_interruptible(struct mutex *lock)
+```
+
+- `mutex_unlock(&foo_mutex);`: releases the `foo_mutex` lock, allowing other threads to acquire the lock and access the `foo` file. It is called in the `foo_close` function to ensure that the lock is released when the file is closed.
+```c
+void __sched mutex_unlock(struct mutex *lock)
+```
+
+- `int ret = simple_read_from_buffer(user_buf, user_len, ppos, buf, len);`: reads data from the `buf` buffer and copies it to the user-space buffer (`user_buf`). The `simple_read_from_buffer()` function handles the reading operation, taking care of the user-space buffer size and the current file position (`ppos`). It returns the number of bytes read or an error code if the operation fails. The result is stored in the `ret` variable (as we have seen just before with the `jiffies` file).
+```c
+ssize_t simple_read_from_buffer(void __user *to, size_t count, loff_t *ppos, const void *from, size_t available)
+```
+
+- `int ret = simple_write_to_buffer(buf, PAGE_SIZE, ppos, user_buf, user_len);`: writes data from the user-space buffer (`user_buf`) to the `buf` buffer. The `simple_write_to_buffer()` function handles the writing operation, taking care of the user-space buffer size and the current file position (`ppos`). It returns the number of bytes written or an error code if the operation fails. The result is stored in the `ret` variable.
+```c
+ssize_t simple_write_to_buffer(void *to, size_t available, loff_t *ppos, const void __user *from, size_t count)
+```
+
+And last, previously we have added `extern struct mutex foo_mutex;` in the `assignment07.h` file for the `foo_mutex` variable, so we can use it in the `main.c` file to initialize it before creating the `foo` file, we will do that next.
+
+---
+
+<u>To sum up</u>:
+- Declaration of `buf`, `len`, and `foo_mutex` to store data, track its length, and synchronize access to the `foo` file.
+- Implementation of `foo_open` and `foo_close` functions to handle file opening and closing, including acquiring and releasing the mutex lock.
+- Implementation of `foo_read` and `foo_write` functions to handle reading from and writing to the `foo` file, using `simple_read_from_buffer()` and `simple_write_to_buffer()` for data transfer between user space and kernel space.
+- The `foo_fops` structure defines the file operations for the `foo` file, associating the implemented functions with the corresponding file operations.
+
+### Final
+
+Let's retake the `assignment07.h` file and add the missing functions of `id`, `jiffies`, and `foo` files:
+
+`assignment07.h`:
+```h
+/* SPDX-License-Identifier: GPL-2.0 */
+#ifndef ASSIGNMENT07_H
+#define ASSIGNMENT07_H
+
+#include <linux/init.h>
+#include <linux/module.h>
+#include <linux/kernel.h>
+#include <linux/debugfs.h>
+#include <linux/fs.h>
+
+struct module_debugfs {
+    struct dentry *dir;
+    struct dentry *id_file;
+    struct dentry *jiffies_file;
+    struct dentry *foo_file;
+};
+
+int id_open(struct inode *inode, struct file *file);
+int id_close(struct inode *inode, struct file *file);
+ssize_t id_read(struct file *file, char __user *user_buf, size_t user_len, loff_t *ppos);
+ssize_t id_write(struct file *file, const char __user *user_buf, size_t user_len, loff_t *ppos);
+
+int jiffies_open(struct inode *inode, struct file *file);
+int jiffies_close(struct inode *inode, struct file *file);
+ssize_t jiffies_read(struct file *file, char __user *user_buf, size_t user_len, loff_t *ppos);
+
+int foo_open(struct inode *inode, struct file *file);
+int foo_close(struct inode *inode, struct file *file);
+ssize_t foo_read(struct file *file, char __user *user_buf, size_t user_len, loff_t *ppos);
+ssize_t foo_write(struct file *file, const char __user *user_buf, size_t user_len, loff_t *ppos);
+
+extern const struct file_operations id_fops;
+extern const struct file_operations jiffies_fops;
+extern const struct file_operations foo_fops;   
+
+extern struct mutex foo_mutex;
+
+#endif
+```
+
+And now retake our `main.c` file:
+```c
+// SPDX-License-Identifier: GPL-2.0 OR MIT
+#include <linux/module.h>
+#include <linux/kernel.h>
+#include <linux/debugfs.h>
+
+#include "assignment07.h"
+
+MODULE_LICENSE("GPL");
+MODULE_AUTHOR("Marwan AYOUB");
+MODULE_DESCRIPTION("Kernel module that create 3 virtual files for debug purposes.");
+
+struct data *debugfs_data;
+
+static int __init debugfs_init(void)
+{
+    debugfs_data = kmalloc(sizeof(struct data), GFP_KERNEL);
+    if (!debugfs_data) {
+        pr_err("Failed to allocate memory for `debugfs_data`.\n");
+        return -ENOMEM;
+    }
+
+    debugfs_data.dir = debugfs_create_dir("fortytwo", NULL);
+    if (!debugfs_data.dir) {
+        pr_err("Failed to create debugfs directory.\n");
+        kfree(debugfs_data);
+        return -ENOMEM;
+    }
+}
+
+static void __exit debugfs_exit(void)
+{
+    if (debugfs_data) {
+        pr_info("DebugFS module - removing directory and files.\n");
+        debugfs_remove_recursive(debugfs_data.dir);
+        kfree(debugfs_data);
+    }
+    pr_info("DebugFS module exited.\n");
+}
+
+module_init(debugfs_init);
+module_exit(debugfs_exit);
+```
+*What we need to add now?*
+- File creation for `id`, `jiffies`, and `foo` files in the `debugfs_init` function, similar to how we created the directory.
+- Initialization of the `foo_mutex` before creating the `foo` file to ensure proper synchronization.
+- For each file, accord the right permissions: `id` (0666), `jiffies` (0444), and `foo` (0644).
+    - `id` (0666): `0` for special permissions, `6` for owner (read and write), `6` for group (read and write), and `6` for others (read and write) --> allows read and write access for everyone.
+    - `jiffies` (0444): `0` for special permissions, `4` for owner (read-only), `4` for group (read-only), and `4` for others (read-only) --> allows read-only access for everyone.
+    - `foo` (0600): `0` for special permissions, `6` for owner (read and write), `4` for group (read-only), and `4` for others (read-only) --> allows read and write access for the owner (root) and read-only access for others.
+- Create a new function when something fails to clean up and not repete.
+
+`main.c`
+```c
+// SPDX-License-Identifier: GPL-2.0 OR MIT
+#include <linux/module.h>
+#include <linux/kernel.h>
+#include <linux/debugfs.h>
+
+#include "assignment07.h"
+
+MODULE_LICENSE("GPL");
+MODULE_AUTHOR("Marwan AYOUB");
+MODULE_DESCRIPTION("Kernel module that create 3 virtual files for debug purposes.");
+
+struct data *debugfs_data;
+
+static int error(char *msg)
+{
+    pr_err("%s\n", msg);
+    debugfs_remove_recursive(debugfs_data.dir);
+    return -ENOMEM;
+}
+
+static int __init debugfs_init(void)
+{
+    mutex_init(&foo_mutex);
+
+    debugfs_data = kmalloc(sizeof(struct data), GFP_KERNEL);
+    if (!debugfs_data)
+        return error("Failed to allocate memory for `debugfs_data`.");
+
+    debugfs_data.dir = debugfs_create_dir("fortytwo", NULL);
+    if (!debugfs_data.dir) {
+        kfree(debugfs_data);
+        return error("Failed to create debugfs directory.");
+    }
+
+    data->id_file = debugfs_create_file("id", 0666, debugfs_data.dir, NULL, &id_fops);
+    if (!debugfs_data.id_file) {
+        kfree(debugfs_data);
+        return error("Failed to create debugfs id file.");
+    }
+
+    data->jiffies_file = debugfs_create_file("jiffies", 0444, debugfs_data.dir, NULL, &jiffies_fops);
+    if (!debugfs_data.jiffies_file) {
+        kfree(debugfs_data);
+        return error("Failed to create debugfs jiffies file.");
+    }
+
+    data->foo_file = debugfs_create_file("foo", 0644, debugfs_data.dir, NULL, &foo_fops);
+    if (!debugfs_data.foo_file) {
+        kfree(debugfs_data);
+        return error("Failed to create debugfs foo file.");
+    }
+
+    return 0;
+}
+
+static void __exit debugfs_exit(void)
+{
+    if (debugfs_data) {
+        pr_info("DebugFS module - removing directory and files.\n");
+        debugfs_remove_recursive(debugfs_data.dir);
+        kfree(debugfs_data);
+    }
+    pr_info("DebugFS module exited.\n");
+}
+
+module_init(debugfs_init);
+module_exit(debugfs_exit);
+```
+
+### Makefile
+
+Time to compile our module. But this time we don't have 1 only file, we have 5 files:
+- `main.c`
+- `id.c`
+- `jiffies.c`
+- `foo.c`
+- `assignment07.h`
+
+`Makefile`:
+```makefile
+obj-m := assignment07.o
+assignment07-objs := main.o id.o jiffies.o foo.o
+PWD := $(shell pwd)
+KDIR := /lib/modules/$(shell uname -r)/build
+
+all:
+    $(MAKE) -C $(KDIR) M=$(PWD) modules
+clean:
+    $(MAKE) -C $(KDIR) M=$(PWD) clean
+```
 
 
 
@@ -429,11 +823,15 @@ EXPORT_SYMBOL(jiffies_fops);
 Documentation:
 - [Docs Kernel - debugfs](https://www.kernel.org/doc/html/latest/filesystems/debugfs.html)
 - [github/linyaa-kiwi/debugfs-tutorial](https://github.com/linyaa-kiwi/debugfs-tutorial)
-- [github/jbettini/Little-Penguin-1 - Wiki](https://github.com/jbettini/Little-Penguin-1/wiki/Assignment-07:-DebugFS)
+- [github/jbettini/Little-Penguin-1 - Wiki - Assignment 07: DebugFS](https://github.com/jbettini/Little-Penguin-1/wiki/Assignment-07:-DebugFS)
 - [Litux - The Dentry Object](https://litux.nl/mirror/kerneldevelopment/0672327201/ch12lev1sec7.html)
 - [Docs Kernel - Building External Modules](https://docs.kernel.org/kbuild/modules.html)
 - [Docs Kernel - Memory Allocation Guide](https://www.kernel.org/doc/html/latest/core-api/memory-allocation.html)
 - [Oracle Linux Blog - Jiffies](https://blogs.oracle.com/linux/jiffies-the-heartbeat-of-the-linux-operating-system)
+- [Litux - Jiffies](https://litux.nl/mirror/kerneldevelopment/0672327201/ch10lev1sec3.html)
+- [Docs Kernel - Generic Mutex Subsystem](https://docs.kernel.org/locking/mutex-design.html)
+- [EmbeTronicX - Mutex in Linux Kernel - Linux Device Driver Tutorial Part 22](https://embetronicx.com/tutorials/linux/device-drivers/linux-device-driver-tutorial-mutex-in-linux-kernel)
+<!-- - [github/Rosa1337/rk3568_linux/kernel/Documentation/locking/mutex-design.txt](https://github.com/Rosa1337/rk3568_linux/blob/82ca7e638ffcdd7b033bad7b3209d668f7c18743/kernel/Documentation/locking/mutex-design.txt) (very interesting) -->
 - [Docs Kernel - Generic Error Codes](https://docs.kernel.org/userspace-api/media/gen-errors.html)
 
 Files:
@@ -446,7 +844,18 @@ Functions:
 - [`debugfs_remove_recursive()`](https://manpages.debian.org/experimental/linux-manual-4.12/debugfs_remove_recursive.9.en.html)
 - [`kmalloc()`](https://www.kernel.org/doc/html/latest/core-api/mm-api.html#c.kmalloc)
 - [`kfree()`](https://www.kernel.org/doc/html/latest/core-api/mm-api.html#c.kfree)
+- [`get_jiffies_64()`](https://github.com/torvalds/linux/blob/940de590b839f71d6dc846160534bf202401b8b7/kernel/time/jiffies.c#L47)
+- [`snprintf()`](https://linux.die.net/man/3/snprintf)
+- [`simple_read_from_buffer()`](https://docs.kernel.org/7.1/filesystems/api-summary.html#c.simple_read_from_buffer)
+- [`simple_write_to_buffer()`](https://docs.kernel.org/7.1/filesystems/api-summary.html#c.simple_write_to_buffer)
+- [`mutex_lock_interruptible()`](https://manpages.debian.org/testing/linux-manual-4.8/mutex_lock_interruptible.9.en.html)
 
 Linux Kernel Source Code:
 - [`linux/fs/debugfs/file.c`](https://github.com/torvalds/linux/blob/786262be6048deab760f68c8acc2c85607165894/fs/debugfs/file.c)
 - [`linux/kernel/time/jiffies.c`](https://github.com/torvalds/linux/blob/786262be6048deab760f68c8acc2c85607165894/kernel/time/jiffies.c)
+- [`linux/fs/libfs.c:simple_read_from_buffer()`](https://github.com/torvalds/linux/blob/940de590b839f71d6dc846160534bf202401b8b7/fs/libfs.c#L1143)
+- [`linux/fs/libfs.c:simple_write_to_buffer()`](https://github.com/torvalds/linux/blob/940de590b839f71d6dc846160534bf202401b8b7/fs/libfs.c#L1178)
+- [`linux/include/linux/mutex.h`](https://github.com/torvalds/linux/blob/940de590b839f71d6dc846160534bf202401b8b7/include/linux/mutex.h)
+- [`linux/kernel/locking/mutex.c:mutex_lock_interruptible()`](https://github.com/torvalds/linux/blob/940de590b839f71d6dc846160534bf202401b8b7/kernel/locking/mutex.c#L1105)
+- [`linux/kernel/locking/mutex.c:mutex_unlock()`](https://github.com/torvalds/linux/blob/940de590b839f71d6dc846160534bf202401b8b7/kernel/locking/mutex.c#L576)
+- [`linux/include/vdso/page.h:PAGE_SIZE`](https://github.com/torvalds/linux/blob/940de590b839f71d6dc846160534bf202401b8b7/include/vdso/page.h#L15)
