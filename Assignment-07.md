@@ -791,9 +791,13 @@ $ cat /sys/kernel/debug/fortytwo/id
 mayoub$ echo "Garp" > /sys/kernel/debug/fortytwo/id
 echo: write error: Invalid argument
 $ echo -n "mayoub" > /sys/kernel/debug/fortytwo/id
-$ 
+$ sudo -i
+-bash-5.3# cat /sys/kernel/debug/fortytwo/id
+mayoub-bash-5.3# echo "Garp" > /sys/kernel/debug/fortytwo/id
+echo: write error: Invalid argument
+-bash-5.3# echo -n "mayoub" > /sys/kernel/debug/fortytwo/id
+-bash-5.3# 
 ```
-It works normally with `root`.
 
 Next, the `jiffies` file. Its goal is:
 - be readable by any users
@@ -825,14 +829,14 @@ test
 -bash: echo: write error: Invalid argument
 -bash-5.3# echo $(python3 -c "print('a' * 4095)") > /sys/kernel/debug/fortytwo/foo
 -bash-5.3# cat /sys/kernel/debug/fortytwo/foo
-a…a # (4095 times and without a newline at the end)
+a…a # (4095 times)
 -bash-5.3# ^D
 $ cat /sys/kernel/debug/fortytwo/foo
-a…a # (4095 times and without a newline at the end)
+a…a # (4095 times)
 $ 
 ```
 
-Obviously, we can check everytime the kernel log to see our calls and errors when we interact wit the file, we add a `pr_info()` and `pr_err()` in each function to log the calls and errors.
+Obviously, we can check everytime the kernel log to see our calls and errors when we interact wit the file, we add a `pr_info()` and `pr_err()` in each function to log the calls and errors. You can see my logs of all the commands I type in this file: [`kernel.log`](https://github.com/Nimpoo/little-penguin-1/blob/main/assignment07/kernel.log).
 
 > I created a [`test.sh`](https://github.com/Nimpoo/little-penguin-1/blob/main/assignment07/test.sh) script to test the module and its files, you can find it in the `assignment07` directory.
 
@@ -858,13 +862,14 @@ Documentation:
 - [Docs Kernel - Generic Error Codes](https://docs.kernel.org/userspace-api/media/gen-errors.html)
 
 Files:
-- [`test.sh`](https://github.com/Nimpoo/little-penguin-1/blob/c7b94c852eef73cbf6f142954ec9b24f19f16604/assignment07/test.sh)
-- [`Makefile`](https://github.com/Nimpoo/little-penguin-1/blob/c7b94c852eef73cbf6f142954ec9b24f19f16604/assignment07/Makefile)
-- [`assignment07.h`](https://github.com/Nimpoo/little-penguin-1/blob/c7b94c852eef73cbf6f142954ec9b24f19f16604/assignment07/assignment07.h)
-- [`foo.c`](https://github.com/Nimpoo/little-penguin-1/blob/c7b94c852eef73cbf6f142954ec9b24f19f16604/assignment07/foo.c)
-- [`id.c`](https://github.com/Nimpoo/little-penguin-1/blob/c7b94c852eef73cbf6f142954ec9b24f19f16604/assignment07/id.c)
-- [`jiffies.c`](https://github.com/Nimpoo/little-penguin-1/blob/c7b94c852eef73cbf6f142954ec9b24f19f16604/assignment07/jiffies.c)
-- [`main.c`](https://github.com/Nimpoo/little-penguin-1/blob/c7b94c852eef73cbf6f142954ec9b24f19f16604/assignment07/main.c)
+- [`kernel.log`](https://github.com/Nimpoo/little-penguin-1/blob/909730e57e12415db065cdc597a4ad95ca972646/assignment07/kernel.log)
+- [`test.sh`](https://github.com/Nimpoo/little-penguin-1/blob/909730e57e12415db065cdc597a4ad95ca972646/assignment07/test.sh)
+- [`Makefile`](https://github.com/Nimpoo/little-penguin-1/blob/909730e57e12415db065cdc597a4ad95ca972646/assignment07/Makefile)
+- [`assignment07.h`](https://github.com/Nimpoo/little-penguin-1/blob/909730e57e12415db065cdc597a4ad95ca972646/assignment07/assignment07.h)
+- [`foo.c`](https://github.com/Nimpoo/little-penguin-1/blob/909730e57e12415db065cdc597a4ad95ca972646/assignment07/foo.c)
+- [`id.c`](https://github.com/Nimpoo/little-penguin-1/blob/909730e57e12415db065cdc597a4ad95ca972646/assignment07/id.c)
+- [`jiffies.c`](https://github.com/Nimpoo/little-penguin-1/blob/909730e57e12415db065cdc597a4ad95ca972646/assignment07/jiffies.c)
+- [`main.c`](https://github.com/Nimpoo/little-penguin-1/blob/909730e57e12415db065cdc597a4ad95ca972646/assignment07/main.c)
 > All the files were normed with the `checkpatch.pl` script from the kernel source code. [`linux/scripts/checkpatch.pl`](https://github.com/torvalds/linux/blob/9716c086c8e8b141d35aa61f2e96a2e83de212a7/scripts/checkpatch.pl)
 
 Functions:
