@@ -64,7 +64,7 @@ void debugfs_create_u32(const char *name, umode_t mode, struct dentry *parent, u
 Now if you compile and load the module, you will see a new directory called `hello` in `/sys/kernel/debug`, and inside that directory, there will be a file named `hello`. You can read the value of the `hello` variable by reading the contents of the file, and you can change its value by writing to the file.
 ```bash
 $ sudo ls /sys/kernel/debug
-... ... ... ... hello ... ... ... ... ... ...
+… … … … hello … … … … … …
 $ sudo cat /sys/kernel/debug/hello/hello
 123
 $ 
@@ -411,7 +411,7 @@ Start for the explanations:
 - `u64 jiffies = get_jiffies_64();`: retrieves the current value of the `jiffies` timer using the `get_jiffies_64()` function. This function returns a 64-bit unsigned integer representing the number of ticks that have occurred since the system booted.
 - `int len = snprintf(buf, sizeof(buf), %llu, jiffies)`: the `sprintf()` function is to format the `jiffies` value as a string and store it in the `buf` buffer. The format specifier `%llu` is used to print the 64-bit unsigned integer value of `jiffies`. The function returns the number of characters written to the buffer, which is stored in the `len` variable.
 ```c
-int snprintf(char *str, size_t size, const char *format, ...)
+int snprintf(char *str, size_t size, const char *format, …)
 ```
 
 - `return simple_read_from_buffer(user_bu, user_len, ppos, buf, len);`: reads the formatted `jiffies` value from the `buf` buffer and copies it to the user-space buffer (`user_buf`). The `simple_read_from_buffer()` function handles the reading operation, taking care of the user-space buffer size and the current file position (`ppos`). It returns the number of bytes read or an error code if the operation fails.
@@ -764,7 +764,7 @@ sudo lsmod
 Do we have our directory `fortytwo` in the `/sys/kernel/debug` directory?
 ```bash
 $ sudo ls /sys/kernel/debug
-... ... ... ... fortytwo ... ... ...
+… … … … fortytwo … … …
 $ 
 ```
 
@@ -788,8 +788,7 @@ It's goal is:
 - return error when written with a string different than "mayoub"
 ```bash
 $ cat /sys/kernel/debug/fortytwo/id
-mayoub$ sudo echo "mayoub" > /sys/kernel/debug/fortytwo/id
-$ echo "wrong" > /sys/kernel/debug/fortytwo/id
+mayoub$ echo "Garp" > /sys/kernel/debug/fortytwo/id
 echo: write error: Invalid argument
 $ echo -n "mayoub" > /sys/kernel/debug/fortytwo/id
 $ 
@@ -802,10 +801,10 @@ Next, the `jiffies` file. Its goal is:
 - be not writable by any users
 ```bash
 $ cat /sys/kernel/debug/fortytwo/jiffies
-4296125821$ echo "test" > /sys/kernel/debug/fortytwo/jiffies
+4296125821$ echo "GTA VI" > /sys/kernel/debug/fortytwo/jiffies
 -bash: permission denied: /sys/kernel/debug/fortytwo/jiffies
 $ sudo -i
--bash-5.3# echo "test" > /sys/kernel/debug/fortytwo/jiffies
+-bash-5.3# echo "TEKKEN 8" > /sys/kernel/debug/fortytwo/jiffies
 -bash: echo: write error: Invalid argument
 -bash-5.3# cat /sys/kernel/debug/fortytwo/jiffies
 4296380405-bash-5.3# 
@@ -826,14 +825,16 @@ test
 -bash: echo: write error: Invalid argument
 -bash-5.3# echo $(python3 -c "print('a' * 4095)") > /sys/kernel/debug/fortytwo/foo
 -bash-5.3# cat /sys/kernel/debug/fortytwo/foo
-a...a # (4095 times and without a newline at the end)
+a…a # (4095 times and without a newline at the end)
 -bash-5.3# ^D
 $ cat /sys/kernel/debug/fortytwo/foo
-a...a # (4095 times and without a newline at the end)
+a…a # (4095 times and without a newline at the end)
 $ 
 ```
 
 Obviously, we can check everytime the kernel log to see our calls and errors when we interact wit the file, we add a `pr_info()` and `pr_err()` in each function to log the calls and errors.
+
+> I created a [`test.sh`](https://github.com/Nimpoo/little-penguin-1/blob/main/assignment07/test.sh) script to test the module and its files, you can find it in the `assignment07` directory.
 
 So we're done with this long assignment, we have created a kernel module that creates 3 virtual files in the `debugfs` file system, and we have tested them successfully!
 
@@ -857,12 +858,13 @@ Documentation:
 - [Docs Kernel - Generic Error Codes](https://docs.kernel.org/userspace-api/media/gen-errors.html)
 
 Files:
-- [`Makefile`](https://github.com/Nimpoo/little-penguin-1/blob/bb4be5b047fe9911ee083fe94dd0719276ab1db2/assignment07/Makefile)
-- [`assignment07.h`](https://github.com/Nimpoo/little-penguin-1/blob/599da4579ea722c5792dc6720fc3390eb82b1b33/assignment07/assignment07.h)
-- [`foo.c`](https://github.com/Nimpoo/little-penguin-1/blob/bb4be5b047fe9911ee083fe94dd0719276ab1db2/assignment07/foo.c)
-- [`id.c`](https://github.com/Nimpoo/little-penguin-1/blob/bb4be5b047fe9911ee083fe94dd0719276ab1db2/assignment07/id.c)
-- [`jiffies.c`](https://github.com/Nimpoo/little-penguin-1/blob/bb4be5b047fe9911ee083fe94dd0719276ab1db2/assignment07/jiffies.c)
-- [`main.c`](https://github.com/Nimpoo/little-penguin-1/blob/bb4be5b047fe9911ee083fe94dd0719276ab1db2/assignment07/main.c)
+- [`test.sh`](https://github.com/Nimpoo/little-penguin-1/blob/c7b94c852eef73cbf6f142954ec9b24f19f16604/assignment07/test.sh)
+- [`Makefile`](https://github.com/Nimpoo/little-penguin-1/blob/c7b94c852eef73cbf6f142954ec9b24f19f16604/assignment07/Makefile)
+- [`assignment07.h`](https://github.com/Nimpoo/little-penguin-1/blob/c7b94c852eef73cbf6f142954ec9b24f19f16604/assignment07/assignment07.h)
+- [`foo.c`](https://github.com/Nimpoo/little-penguin-1/blob/c7b94c852eef73cbf6f142954ec9b24f19f16604/assignment07/foo.c)
+- [`id.c`](https://github.com/Nimpoo/little-penguin-1/blob/c7b94c852eef73cbf6f142954ec9b24f19f16604/assignment07/id.c)
+- [`jiffies.c`](https://github.com/Nimpoo/little-penguin-1/blob/c7b94c852eef73cbf6f142954ec9b24f19f16604/assignment07/jiffies.c)
+- [`main.c`](https://github.com/Nimpoo/little-penguin-1/blob/c7b94c852eef73cbf6f142954ec9b24f19f16604/assignment07/main.c)
 > All the files were normed with the `checkpatch.pl` script from the kernel source code. [`linux/scripts/checkpatch.pl`](https://github.com/torvalds/linux/blob/9716c086c8e8b141d35aa61f2e96a2e83de212a7/scripts/checkpatch.pl)
 
 Functions:
