@@ -26,20 +26,20 @@ static u32 hello = 123;
 
 static int __init hello_init(void)
 {
-    dir = debugfs_create_dir("hello", NULL);
-    if (!dir) {
-        pr_err("Failed to create debugfs directory\n");
-        return -1;
-    }
+		dir = debugfs_create_dir("hello", NULL);
+		if (!dir) {
+				pr_err("Failed to create debugfs directory\n");
+				return -1;
+		}
 
-    debugfs_create_u32("hello", 0644, dir, &hello);
+		debugfs_create_u32("hello", 0644, dir, &hello);
 
-    return 0;
+		return 0;
 }
 
 static void __exit hello_exit(void)
 {
-    debugfs_remove_recursive(dir);
+		debugfs_remove_recursive(dir);
 }
 module_init(hello_init);
 module_exit(hello_exit);
@@ -91,37 +91,37 @@ static u32 sum = 123;
 
 static int add_write_op(void *data, u64 val)
 {
-    sum += val;
-    return 0;
+		sum += val;
+		return 0;
 }
 
 DEFINE_SIMPLE_ATTRIBUTE(add_fops, NULL, add_write_op, "%llu\n");
 
 static int __init hello_init(void)
 {
-    struct dentry *file;
+		struct dentry *file;
 
-    dir = debugfs_create_dir("hello", NULL);
-    if (!dir) {
-        pr_err("Failed to create debugfs directory\n");
-        return -1;
-    }
+		dir = debugfs_create_dir("hello", NULL);
+		if (!dir) {
+				pr_err("Failed to create debugfs directory\n");
+				return -1;
+		}
 
-    file = debugfs_create_file("add", 0222, dir, NULL, &add_fops);
-    if (!file) {
-        pr_err("Failed to create debugfs file\n");
-        debugfs_remove_recursive(dir);
-        return -1;
-    }
+		file = debugfs_create_file("add", 0222, dir, NULL, &add_fops);
+		if (!file) {
+				pr_err("Failed to create debugfs file\n");
+				debugfs_remove_recursive(dir);
+				return -1;
+		}
 
-    debugfs_create_u32("sum", 0444, dir, &sum);
+		debugfs_create_u32("sum", 0444, dir, &sum);
 
-    return 0;
+		return 0;
 }
 
 static void __exit hello_exit(void)
 {
-    debugfs_remove_recursive(dir);
+		debugfs_remove_recursive(dir);
 }
 module_init(hello_init);
 module_exit(hello_exit);
@@ -176,10 +176,10 @@ First, let's write a header file, where our `dentry` structure will be defined, 
 #define ASSIGNMENT07_H
 
 struct module_debugfs {
-    struct dentry *dir;
-    struct dentry *id_file;
-    struct dentry *jiffies_file;
-    struct dentry *foo_file;
+	struct dentry *dir;
+	struct dentry *id_file;
+	struct dentry *jiffies_file;
+	struct dentry *foo_file;
 };
 
 extern const struct file_operations id_fops;
@@ -192,10 +192,10 @@ extern struct mutex foo_mutex;
 #endif
 ```
 - `struct module_debugfs`: is a structure that contains pointers to `dentry` structures for the directory and the files created in the `debugfs` file system. It has four members:
-  - `dir`: a pointer to the `dentry` structure representing the "hello" directory.
-  - `id_file`: a pointer to the `dentry` structure representing the "id" file.
-  - `jiffies_file`: a pointer to the `dentry` structure representing the "jiffies" file.
-  - `foo_file`: a pointer to the `dentry` structure representing the "foo" file.
+	- `dir`: a pointer to the `dentry` structure representing the "hello" directory.
+	- `id_file`: a pointer to the `dentry` structure representing the "id" file.
+	- `jiffies_file`: a pointer to the `dentry` structure representing the "jiffies" file.
+	- `foo_file`: a pointer to the `dentry` structure representing the "foo" file.
 
 - `extern const struct file_operations [id_fops - jiffies_fops - foo_fops];`: declares an external constant structure of type `file_operations` for the "id" file. This structure defines the file operations (read, write, etc.) for each file.
 
@@ -216,28 +216,28 @@ struct data *debugfs_data;
 
 static int __init debugfs_init(void)
 {
-    debugfs_data = kmalloc(sizeof(struct data), GFP_KERNEL);
-    if (!debugfs_data) {
-        pr_err("Failed to allocate memory for `debugfs_data`.\n");
-        return -ENOMEM;
-    }
+	debugfs_data = kmalloc(sizeof(struct data), GFP_KERNEL);
+	if (!debugfs_data) {
+		pr_err("Failed to allocate memory for `debugfs_data`.\n");
+		return -ENOMEM;
+	}
 
-    debugfs_data.dir = debugfs_create_dir("fortytwo", NULL);
-    if (!debugfs_data.dir) {
-        pr_err("Failed to create debugfs directory.\n");
-        kfree(debugfs_data);
-        return -ENOMEM;
-    }
+	debugfs_data.dir = debugfs_create_dir("fortytwo", NULL);
+	if (!debugfs_data.dir) {
+		pr_err("Failed to create debugfs directory.\n");
+		kfree(debugfs_data);
+		return -ENOMEM;
+	}
 }
 
 static void __exit debugfs_exit(void)
 {
-    if (debugfs_data) {
-        pr_info("DebugFS module - removing directory and files.\n");
-        debugfs_remove_recursive(debugfs_data.dir);
-        kfree(debugfs_data);
-    }
-    pr_info("DebugFS module exited.\n");
+	if (debugfs_data) {
+		pr_info("DebugFS module - removing directory and files.\n");
+		debugfs_remove_recursive(debugfs_data.dir);
+		kfree(debugfs_data);
+	}
+	pr_info("DebugFS module exited.\n");
 }
 
 module_init(debugfs_init);
@@ -346,10 +346,10 @@ Now we can create the `id` file in the `debugfs_init` function in the `main.c` f
 ```c
 debugfs_data.id_file = debugfs_create_file("id", 0666, debugfs_data.dir, NULL, &id_fops);
 if (!debugfs_data.id_file) {
-    pr_err("Failed to create debugfs id file.\n");
-    debugfs_remove_recursive(debugfs_data.dir);
-    kfree(debugfs_data);
-    return -ENOMEM;
+	pr_err("Failed to create debugfs id file.\n");
+	debugfs_remove_recursive(debugfs_data.dir);
+	kfree(debugfs_data);
+	return -ENOMEM;
 }
 ```
 
@@ -378,36 +378,36 @@ So we need to define the file operations and its`file_operations` structure for 
 
 static int jiffies_open(struct inode *inode, struct file *file)
 {
-    pr_info("jiffies_file [%d, %d] - `jiffies` open called.\n", iminor(inode), imajor(inode));
-    return 0;
+	pr_info("jiffies_file [%d, %d] - `jiffies` open called.\n", iminor(inode), imajor(inode));
+	return 0;
 }
 
 static int jiffies_close(struct inode *inode, struct file *file)
 {
-    pr_info("jiffies_file [%d, %d] - `jiffies` close called.\n", iminor(inode), imajor(inode));
-    return 0;
+	pr_info("jiffies_file [%d, %d] - `jiffies` close called.\n", iminor(inode), imajor(inode));
+	return 0;
 }
 
 static ssize_t jiffies_read(struct file *file, char __user *user_buf, size_t user_len, loff_t *ppos)
 {
-    if (!user_buf) {
-        pr_err("jiffies_read - `jiffies` read function called with a NULL user' buffer.\n");
-        return -EINVAL;
-    }
+	if (!user_buf) {
+		pr_err("jiffies_read - `jiffies` read function called with a NULL user' buffer.\n");
+		return -EINVAL;
+	}
 
-    char buf[64];
-    u64 jiffies = get_jiffies_64();
-    int len = snprintf(buf, sizeof(buf), %llu, jiffies)
+	char buf[64];
+	u64 jiffies = get_jiffies_64();
+	int len = snprintf(buf, sizeof(buf), %llu, jiffies)
 
 	pr_info("jiffies_file debugfs - `id` read called.\n");
-    return simple_read_from_buffer(user_bu, user_len, ppos, buf, len);
+	return simple_read_from_buffer(user_bu, user_len, ppos, buf, len);
 }
 
 static const struct file_operations jiffies_fops = {
-    .owner = THIS_MODULE,
-    .read = jiffies_read,
-    .open = jiffies_open,
-    .release = jiffies_close,
+	.owner = THIS_MODULE,
+	.read = jiffies_read,
+	.open = jiffies_open,
+	.release = jiffies_close,
 };
 
 EXPORT_SYMBOL(jiffies_fops);
@@ -447,31 +447,31 @@ First, construct our "template":
 
 static int foo_open(struct inode *inode, struct file *file)
 {
-    pr_info("foo_file [%d, %d] - `foo` open called.\n", iminor(inode), imajor(inode));
-    return 0;
+	pr_info("foo_file [%d, %d] - `foo` open called.\n", iminor(inode), imajor(inode));
+	return 0;
 }
 
 static int foo_close(struct inode *inode, struct file *file)
 {
-    pr_info("foo_file [%d, %d] - `foo` close called.\n", iminor(inode), imajor(inode));
-    return 0;
+	pr_info("foo_file [%d, %d] - `foo` close called.\n", iminor(inode), imajor(inode));
+	return 0;
 }
 
 static ssize_t foo_read(struct file *file, char __user *user_buf, size_t user_len, loff_t *ppos)
 {
-    
+	
 }
 
 static ssize_t foo_write(struct file *file, const char __user *user_buf, size_t user_len, loff_t *ppos)
 {
-    
+	
 }
 
 static const struct file_operations foo_fops = {
-    .owner = THIS_MODULE,
-    .read = foo_read,
-    .open = foo_open,
-    .release = foo_close,
+	.owner = THIS_MODULE,
+	.read = foo_read,
+	.open = foo_open,
+	.release = foo_close,
 };
 
 EXPORT_SYMBOL(foo_fops);
@@ -490,9 +490,9 @@ In an operating system, a lot of resources are shared between multiple threads, 
 Here's the `mutex` structure we will use (without the debugging field):
 ```c
 struct mutex {
-    atomic_t        count;
-    spinlock_t      wait_lock;
-    struct list_head    wait_list;
+	atomic_t            count;
+	spinlock_t          wait_lock;
+	struct list_head    wait_list;
 };
 ```
 
@@ -512,65 +512,65 @@ struct mutex foo_mutex;
 
 static int foo_open(struct inode *inode, struct file *file)
 {
-    if (mutex_lock_interruptible(&foo_mutex)) {
-        pr_err("foo_file [%d, %d] - `foo` open function called but mutex lock failed.\n", iminor(inode), imajor(inode));
-        return -EINTR;
-    }
+	if (mutex_lock_interruptible(&foo_mutex)) {
+		pr_err("foo_file [%d, %d] - `foo` open function called but mutex lock failed.\n", iminor(inode), imajor(inode));
+		return -EINTR;
+	}
 
-    pr_info("foo_file [%d, %d] - `foo` open called.\n", iminor(inode), imajor(inode));
+	pr_info("foo_file [%d, %d] - `foo` open called.\n", iminor(inode), imajor(inode));
 
-    if (file->f_mode & FMODE_WRITE) {
-        pr_info("foo_file [%d, %d] - `foo` open function called with write permissions.\n", iminor(inode), imajor(inode));
-    }
+	if (file->f_mode & FMODE_WRITE) {
+		pr_info("foo_file [%d, %d] - `foo` open function called with write permissions.\n", iminor(inode), imajor(inode));
+	}
 
-    if (file->f_mode & FMODE_READ) {
-        pr_info("foo_file [%d, %d] - `foo` open function called with read permissions.\n", iminor(inode), imajor(inode));
-    }
+	if (file->f_mode & FMODE_READ) {
+		pr_info("foo_file [%d, %d] - `foo` open function called with read permissions.\n", iminor(inode), imajor(inode));
+	}
 
-    return 0;
+	return 0;
 }
 
 static int foo_close(struct inode *inode, struct file *file)
 {
-    mutex_unlock(&foo_mutex);
-    pr_info("foo_file [%d, %d] - `foo` close called.\n", iminor(inode), imajor(inode));
-    return 0;
+	mutex_unlock(&foo_mutex);
+	pr_info("foo_file [%d, %d] - `foo` close called.\n", iminor(inode), imajor(inode));
+	return 0;
 }
 
 static ssize_t foo_read(struct file *file, char __user *user_buf, size_t user_len, loff_t *ppos)
 {
-    int ret = simple_read_from_buffer(user_buf, user_len, ppos, buf, len);
+	int ret = simple_read_from_buffer(user_buf, user_len, ppos, buf, len);
 
-    if (!ret) {
-        pr_info("foo_file debugfs - `foo` read function called but all the data has been read.\n");
-    } else if (ret < 0) {
-        pr_err("foo_file debugfs - `foo` read function failed.\n");
-    } else {
-        pr_info("foo_file debugfs - `foo` read function called, %d bytes read.\n", ret);
-    }
+	if (!ret) {
+		pr_info("foo_file debugfs - `foo` read function called but all the data has been read.\n");
+	} else if (ret < 0) {
+		pr_err("foo_file debugfs - `foo` read function failed.\n");
+	} else {
+		pr_info("foo_file debugfs - `foo` read function called, %d bytes read.\n", ret);
+	}
 
-    return ret;
+	return ret;
 }
 
 static ssize_t foo_write(struct file *file, const char __user *user_buf, size_t user_len, loff_t *ppos)
 {
-    if (user_len + *ppos > PAGE_SIZE) {
-        pr_err("foo_file debugfs - `foo` write function called with a size greater than `PAGE_SIZE' (4096 bytes).\n");
-        return -EINVAL;
-    }
+	if (user_len + *ppos > PAGE_SIZE) {
+		pr_err("foo_file debugfs - `foo` write function called with a size greater than `PAGE_SIZE' (4096 bytes).\n");
+		return -EINVAL;
+	}
 
-    int ret = simple_write_to_buffer(buf, PAGE_SIZE, ppos, user_buf, user_len);
+	int ret = simple_write_to_buffer(buf, PAGE_SIZE, ppos, user_buf, user_len);
 
-    len = *ppos;
-    pr_info("foo_file debugfs - `foo` write function called, %d bytes written.\n", ret);
-    return ret;
+	len = *ppos;
+	pr_info("foo_file debugfs - `foo` write function called, %d bytes written.\n", ret);
+	return ret;
 }
 
 static const struct file_operations foo_fops = {
-    .owner = THIS_MODULE,
-    .read = foo_read,
-    .open = foo_open,
-    .release = foo_close,
+	.owner = THIS_MODULE,
+	.read = foo_read,
+	.open = foo_open,
+	.release = foo_close,
 };
 
 EXPORT_SYMBOL(foo_fops);
@@ -611,51 +611,9 @@ And last, previously we have added `extern struct mutex foo_mutex;` in the `assi
 
 ### Final
 
-Let's retake the `assignment07.h` file and add the missing functions of `id`, `jiffies`, and `foo` files:
+Let's retake our `main.c` file.
 
-`assignment07.h`:
-```h
-/* SPDX-License-Identifier: GPL-2.0 */
-#ifndef ASSIGNMENT07_H
-#define ASSIGNMENT07_H
-
-#include <linux/init.h>
-#include <linux/module.h>
-#include <linux/kernel.h>
-#include <linux/debugfs.h>
-#include <linux/fs.h>
-
-struct module_debugfs {
-    struct dentry *dir;
-    struct dentry *id_file;
-    struct dentry *jiffies_file;
-    struct dentry *foo_file;
-};
-
-int id_open(struct inode *inode, struct file *file);
-int id_close(struct inode *inode, struct file *file);
-ssize_t id_read(struct file *file, char __user *user_buf, size_t user_len, loff_t *ppos);
-ssize_t id_write(struct file *file, const char __user *user_buf, size_t user_len, loff_t *ppos);
-
-int jiffies_open(struct inode *inode, struct file *file);
-int jiffies_close(struct inode *inode, struct file *file);
-ssize_t jiffies_read(struct file *file, char __user *user_buf, size_t user_len, loff_t *ppos);
-
-int foo_open(struct inode *inode, struct file *file);
-int foo_close(struct inode *inode, struct file *file);
-ssize_t foo_read(struct file *file, char __user *user_buf, size_t user_len, loff_t *ppos);
-ssize_t foo_write(struct file *file, const char __user *user_buf, size_t user_len, loff_t *ppos);
-
-extern const struct file_operations id_fops;
-extern const struct file_operations jiffies_fops;
-extern const struct file_operations foo_fops;   
-
-extern struct mutex foo_mutex;
-
-#endif
-```
-
-And now retake our `main.c` file:
+`main.c`:
 ```c
 // SPDX-License-Identifier: GPL-2.0 OR MIT
 #include <linux/module.h>
@@ -672,28 +630,28 @@ struct data *debugfs_data;
 
 static int __init debugfs_init(void)
 {
-    debugfs_data = kmalloc(sizeof(struct data), GFP_KERNEL);
-    if (!debugfs_data) {
-        pr_err("Failed to allocate memory for `debugfs_data`.\n");
-        return -ENOMEM;
-    }
+	debugfs_data = kmalloc(sizeof(struct data), GFP_KERNEL);
+	if (!debugfs_data) {
+		pr_err("Failed to allocate memory for `debugfs_data`.\n");
+		return -ENOMEM;
+	}
 
-    debugfs_data.dir = debugfs_create_dir("fortytwo", NULL);
-    if (!debugfs_data.dir) {
-        pr_err("Failed to create debugfs directory.\n");
-        kfree(debugfs_data);
-        return -ENOMEM;
-    }
+	debugfs_data.dir = debugfs_create_dir("fortytwo", NULL);
+	if (!debugfs_data.dir) {
+		pr_err("Failed to create debugfs directory.\n");
+		kfree(debugfs_data);
+		return -ENOMEM;
+	}
 }
 
 static void __exit debugfs_exit(void)
 {
-    if (debugfs_data) {
-        pr_info("DebugFS module - removing directory and files.\n");
-        debugfs_remove_recursive(debugfs_data.dir);
-        kfree(debugfs_data);
-    }
-    pr_info("DebugFS module exited.\n");
+	if (debugfs_data) {
+		pr_info("DebugFS module - removing directory and files.\n");
+		debugfs_remove_recursive(debugfs_data.dir);
+		kfree(debugfs_data);
+	}
+	pr_info("DebugFS module exited.\n");
 }
 
 module_init(debugfs_init);
@@ -703,9 +661,9 @@ module_exit(debugfs_exit);
 - File creation for `id`, `jiffies`, and `foo` files in the `debugfs_init` function, similar to how we created the directory.
 - Initialization of the `foo_mutex` before creating the `foo` file to ensure proper synchronization.
 - For each file, accord the right permissions: `id` (0666), `jiffies` (0444), and `foo` (0644).
-    - `id` (0666): `0` for special permissions, `6` for owner (read and write), `6` for group (read and write), and `6` for others (read and write) --> allows read and write access for everyone.
-    - `jiffies` (0444): `0` for special permissions, `4` for owner (read-only), `4` for group (read-only), and `4` for others (read-only) --> allows read-only access for everyone.
-    - `foo` (0600): `0` for special permissions, `6` for owner (read and write), `4` for group (read-only), and `4` for others (read-only) --> allows read and write access for the owner (root) and read-only access for others.
+  - `id` (0666): `0` for special permissions, `6` for owner (read and write), `6` for group (read and write), and `6` for others (read and write) --> allows read and write access for everyone.
+  - `jiffies` (0444): `0` for special permissions, `4` for owner (read-only), `4` for group (read-only), and `4` for others (read-only) --> allows read-only access for everyone.
+  - `foo` (0600): `0` for special permissions, `6` for owner (read and write), `4` for group (read-only), and `4` for others (read-only) --> allows read and write access for the owner (root) and read-only access for others.
 - Create a new function when something fails to clean up and not repete.
 
 `main.c`
@@ -725,54 +683,54 @@ struct data *debugfs_data;
 
 static int error(char *msg)
 {
-    pr_err("%s\n", msg);
-    debugfs_remove_recursive(debugfs_data.dir);
-    return -ENOMEM;
+	pr_err("%s\n", msg);
+	debugfs_remove_recursive(debugfs_data.dir);
+	return -ENOMEM;
 }
 
 static int __init debugfs_init(void)
 {
-    mutex_init(&foo_mutex);
+	mutex_init(&foo_mutex);
 
-    debugfs_data = kmalloc(sizeof(struct data), GFP_KERNEL);
-    if (!debugfs_data)
-        return error("Failed to allocate memory for `debugfs_data`.");
+	debugfs_data = kmalloc(sizeof(struct data), GFP_KERNEL);
+	if (!debugfs_data)
+		return error("Failed to allocate memory for `debugfs_data`.");
 
-    debugfs_data.dir = debugfs_create_dir("fortytwo", NULL);
-    if (!debugfs_data.dir) {
-        kfree(debugfs_data);
-        return error("Failed to create debugfs directory.");
-    }
+	debugfs_data.dir = debugfs_create_dir("fortytwo", NULL);
+	if (!debugfs_data.dir) {
+		kfree(debugfs_data);
+		return error("Failed to create debugfs directory.");
+	}
 
-    data->id_file = debugfs_create_file("id", 0666, debugfs_data.dir, NULL, &id_fops);
-    if (!debugfs_data.id_file) {
-        kfree(debugfs_data);
-        return error("Failed to create debugfs id file.");
-    }
+	data->id_file = debugfs_create_file("id", 0666, debugfs_data.dir, NULL, &id_fops);
+	if (!debugfs_data.id_file) {
+		kfree(debugfs_data);
+		return error("Failed to create debugfs id file.");
+	}
 
-    data->jiffies_file = debugfs_create_file("jiffies", 0444, debugfs_data.dir, NULL, &jiffies_fops);
-    if (!debugfs_data.jiffies_file) {
-        kfree(debugfs_data);
-        return error("Failed to create debugfs jiffies file.");
-    }
+	data->jiffies_file = debugfs_create_file("jiffies", 0444, debugfs_data.dir, NULL, &jiffies_fops);
+	if (!debugfs_data.jiffies_file) {
+		kfree(debugfs_data);
+		return error("Failed to create debugfs jiffies file.");
+	}
 
-    data->foo_file = debugfs_create_file("foo", 0644, debugfs_data.dir, NULL, &foo_fops);
-    if (!debugfs_data.foo_file) {
-        kfree(debugfs_data);
-        return error("Failed to create debugfs foo file.");
-    }
+	data->foo_file = debugfs_create_file("foo", 0644, debugfs_data.dir, NULL, &foo_fops);
+	if (!debugfs_data.foo_file) {
+		kfree(debugfs_data);
+		return error("Failed to create debugfs foo file.");
+	}
 
-    return 0;
+	return 0;
 }
 
 static void __exit debugfs_exit(void)
 {
-    if (debugfs_data) {
-        pr_info("DebugFS module - removing directory and files.\n");
-        debugfs_remove_recursive(debugfs_data.dir);
-        kfree(debugfs_data);
-    }
-    pr_info("DebugFS module exited.\n");
+	if (debugfs_data) {
+		pr_info("DebugFS module - removing directory and files.\n");
+		debugfs_remove_recursive(debugfs_data.dir);
+		kfree(debugfs_data);
+	}
+	pr_info("DebugFS module exited.\n");
 }
 
 module_init(debugfs_init);
@@ -796,9 +754,9 @@ PWD := $(shell pwd)
 KDIR := /lib/modules/$(shell uname -r)/build
 
 all:
-    $(MAKE) -C $(KDIR) M=$(PWD) modules
+	$(MAKE) -C $(KDIR) M=$(PWD) modules
 clean:
-    $(MAKE) -C $(KDIR) M=$(PWD) clean
+	$(MAKE) -C $(KDIR) M=$(PWD) clean
 ```
 
 
