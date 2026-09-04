@@ -263,9 +263,7 @@ We can create the `id` file in a separate file called `id.c`. We just need to co
 ```c
 // SPDX-License-Identifier: GPL-2.0 OR MIT
 
-#include <linux/init.h>
-#include <linux/module.h>
-#include <linux/kernel.h>
+#include "assignment07.h"
 
 #define LOGIN_SIZE 6
 #define LOGIN "mayoub"
@@ -371,9 +369,6 @@ So we need to define the file operations and its`file_operations` structure for 
 ```c
 // SPDX-License-Identifier: GPL-2.0 OR MIT
 
-#include <linux/types.h>
-#include <linux/jiffies.h>
-
 #include "assignment07.h"
 
 static int jiffies_open(struct inode *inode, struct file *file)
@@ -441,8 +436,6 @@ First, construct our "template":
 ```c
 // SPDX-License-Identifier: GPL-2.0 OR MIT
 
-#include <linux/types.h>
-
 #include "assignment07.h"
 
 static int foo_open(struct inode *inode, struct file *file)
@@ -501,8 +494,6 @@ Let's retake ou `foo` file and begin by implementing our `mutex`:
 `foo.c`
 ```c
 // SPDX-License-Identifier: GPL-2.0 OR MIT
-
-#include <linux/types.h>
 
 #include "assignment07.h"
 
@@ -759,22 +750,96 @@ clean:
 	$(MAKE) -C $(KDIR) M=$(PWD) clean
 ```
 
+## Testing
 
+We have everything now, we can compile and load our module, and test it.
 
+```bash
+make
+sudo insmod assignment07.ko
+sudo lsmod
+```
+> We can check the kernel log too.
 
+Do we have our directory `fortytwo` in the `/sys/kernel/debug` directory?
+```bash
+$ sudo ls /sys/kernel/debug
+... ... ... ... fortytwo ... ... ...
+$ 
+```
 
+Is it empty?
+```bash
+$ sudo ls /sys/kernel/debug/fortytwo
+foo  id  jiffies
+$ 
+```
 
+>Launch this command for avoid typing sudo everytime and permissions errors:
+```bash
+sudo chmod o+rx /sys/kernel/debug
+```
 
+Okay time to test each file, let's start with the `id` file.
+It's goal is:
+- be writable by any users
+- be readable by any users
+- return the string "mayoub" when readed
+- return error when written with a string different than "mayoub"
+```bash
+$ cat /sys/kernel/debug/fortytwo/id
+mayoub$ sudo echo "mayoub" > /sys/kernel/debug/fortytwo/id
+$ echo "wrong" > /sys/kernel/debug/fortytwo/id
+echo: write error: Invalid argument
+$ echo -n "mayoub" > /sys/kernel/debug/fortytwo/id
+$ 
+```
+It works normally with `root`.
 
+Next, the `jiffies` file. Its goal is:
+- be readable by any users
+- return the current value of the `jiffies` timer when readed
+- be not writable by any users
+```bash
+$ cat /sys/kernel/debug/fortytwo/jiffies
+4296125821$ echo "test" > /sys/kernel/debug/fortytwo/jiffies
+-bash: permission denied: /sys/kernel/debug/fortytwo/jiffies
+$ sudo -i
+-bash-5.3# echo "test" > /sys/kernel/debug/fortytwo/jiffies
+-bash: echo: write error: Invalid argument
+-bash-5.3# cat /sys/kernel/debug/fortytwo/jiffies
+4296380405-bash-5.3# 
+```
 
+Next, the `foo` file. Its goal is:
+- be writable root-only and up to one page (4096 bytes or 4 kilobytes)
+- be readable by any users
+- return the last value written to it when readed
+```bash
+$ echo "test" > /sys/kernel/debug/fortytwo/foo
+-bash: permission denied: /sys/kernel/debug/fortytwo/foo
+$ sudo -i
+-bash-5.3# echo "test" > /sys/kernel/debug/fortytwo/foo
+-bash-5.3# cat /sys/kernel/debug/fortytwo/foo
+test
+-bash-5.3# echo $(python3 -c "print('a' * 4096)") > /sys/kernel/debug/fortytwo/foo
+-bash: echo: write error: Invalid argument
+-bash-5.3# echo $(python3 -c "print('a' * 4095)") > /sys/kernel/debug/fortytwo/foo
+-bash-5.3# cat /sys/kernel/debug/fortytwo/foo
+a...a # (4095 times and without a newline at the end)
+-bash-5.3# ^D
+$ cat /sys/kernel/debug/fortytwo/foo
+a...a # (4095 times and without a newline at the end)
+$ 
+```
 
+Obviously, we can check everytime the kernel log to see our calls and errors when we interact wit the file, we add a `pr_info()` and `pr_err()` in each function to log the calls and errors.
 
+So we're done with this long assignment, we have created a kernel module that creates 3 virtual files in the `debugfs` file system, and we have tested them successfully!
 
+# Assignment 07 - Done ✅
 
-
-
-
-
+![Armstrong and Raiden handshake](assets/mg_rising.gif)
 
 # Sources
 
@@ -789,11 +854,16 @@ Documentation:
 - [Litux - Jiffies](https://litux.nl/mirror/kerneldevelopment/0672327201/ch10lev1sec3.html)
 - [Docs Kernel - Generic Mutex Subsystem](https://docs.kernel.org/locking/mutex-design.html)
 - [EmbeTronicX - Mutex in Linux Kernel - Linux Device Driver Tutorial Part 22](https://embetronicx.com/tutorials/linux/device-drivers/linux-device-driver-tutorial-mutex-in-linux-kernel)
-<!-- - [github/Rosa1337/rk3568_linux/kernel/Documentation/locking/mutex-design.txt](https://github.com/Rosa1337/rk3568_linux/blob/82ca7e638ffcdd7b033bad7b3209d668f7c18743/kernel/Documentation/locking/mutex-design.txt) (very interesting) -->
 - [Docs Kernel - Generic Error Codes](https://docs.kernel.org/userspace-api/media/gen-errors.html)
 
 Files:
-- 
+- [`Makefile`](https://github.com/Nimpoo/little-penguin-1/blob/bb4be5b047fe9911ee083fe94dd0719276ab1db2/assignment07/Makefile)
+- [`assignment.h`](https://github.com/Nimpoo/little-penguin-1/blob/bb4be5b047fe9911ee083fe94dd0719276ab1db2/assignment07/assignment.h)
+- [`foo.c`](https://github.com/Nimpoo/little-penguin-1/blob/bb4be5b047fe9911ee083fe94dd0719276ab1db2/assignment07/foo.c)
+- [`id.c`](https://github.com/Nimpoo/little-penguin-1/blob/bb4be5b047fe9911ee083fe94dd0719276ab1db2/assignment07/id.c)
+- [`jiffies.c`](https://github.com/Nimpoo/little-penguin-1/blob/bb4be5b047fe9911ee083fe94dd0719276ab1db2/assignment07/jiffies.c)
+- [`main.c`](https://github.com/Nimpoo/little-penguin-1/blob/bb4be5b047fe9911ee083fe94dd0719276ab1db2/assignment07/main.c)
+> All the files were normed with the `checkpatch.pl` script from the kernel source code. [`linux/scripts/checkpatch.pl`](https://github.com/torvalds/linux/blob/9716c086c8e8b141d35aa61f2e96a2e83de212a7/scripts/checkpatch.pl)
 
 Functions:
 - [`debugfs_create_dir()`](https://www.kernel.org/doc/html/latest/filesystems/api-summary.html#c.debugfs_create_dir)
