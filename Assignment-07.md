@@ -858,7 +858,7 @@ Documentation:
 
 Files:
 - [`Makefile`](https://github.com/Nimpoo/little-penguin-1/blob/bb4be5b047fe9911ee083fe94dd0719276ab1db2/assignment07/Makefile)
-- [`assignment.h`](https://github.com/Nimpoo/little-penguin-1/blob/bb4be5b047fe9911ee083fe94dd0719276ab1db2/assignment07/assignment.h)
+- [`assignment07.h`](https://github.com/Nimpoo/little-penguin-1/blob/599da4579ea722c5792dc6720fc3390eb82b1b33/assignment07/assignment07.h)
 - [`foo.c`](https://github.com/Nimpoo/little-penguin-1/blob/bb4be5b047fe9911ee083fe94dd0719276ab1db2/assignment07/foo.c)
 - [`id.c`](https://github.com/Nimpoo/little-penguin-1/blob/bb4be5b047fe9911ee083fe94dd0719276ab1db2/assignment07/id.c)
 - [`jiffies.c`](https://github.com/Nimpoo/little-penguin-1/blob/bb4be5b047fe9911ee083fe94dd0719276ab1db2/assignment07/jiffies.c)
