@@ -24,4 +24,4 @@ The project is divided into 9 sections (called `assignments{0..9}`), each contai
 - [<u>Assignment 06</u>](https://github.com/Nimpoo/little-penguin-1/wiki/Assignment-06): **Linux Next**
 - [<u>Assignment 07</u>](https://github.com/Nimpoo/little-penguin-1/wiki/Assignment-07): **`debugfs`**' File System
 - [<u>Assignment 08</u>](https://github.com/Nimpoo/little-penguin-1/wiki/Assignment-08): Linux Kernel Coding Style (again…) + debugging
-- [<u>Assignment 09</u>](https://github.com/Nimpoo/little-penguin-1/wiki/Assignment-09): *🚧 SECTION UNDER DEVELOPMENT 🚧*
+- [<u>Assignment 09</u>](https://github.com/Nimpoo/little-penguin-1/wiki/Assignment-09): Kernel Module for `mountpoints` listing
