@@ -127,14 +127,14 @@ while (rev_index >= 0) {
 	i++;
 }
 ```
-  - The `tmp[i] = 0x0;` line is used to add the null terminator at the end of the reversed string, but unnecessary with the `simple_read_from_buffer` function, it will add the null terminator automatically, so we can remove this line.
+  - The `tmp[i] = 0x0;` line is used to add the null terminator at the end of the reversed string.
 	- After our new loop, we should `kfree(tmp);` to free the allocated memory.
 	- We shouldn't directly return the result of the `simple_read_from_buffer` function, we should store it in a variable, check if it's an error or not, and then return it.
 	- The `simple_read_from_buffer` function takes the size of the buffer as the second parameter, but we should pass the size of the reversed string instead of `PAGE_SIZE`, so we should pass `i` instead of `PAGE_SIZE`, big error here.
 - The `myfd_write` function is correctly defined, but many things are uncorrect:
 	- The `res = 0;` line is unnecessary, we can just do `ssize_t res = simple_write_to_buffer(...) + 1;`.
 	- The `simple_write_to_buffer` function returns the number of bytes written, but we should check if it's an error or not, and then return it.
-	- The `str[size + 1] = 0x0;` line is used to add the null terminator at the end of the string, but it's incorrect, `simple_write_to_buffer` will add the null terminator automatically, so we can remove this line, so even the `+ 1` in the previous line is unnecessary, we can just return the result of the `simple_write_to_buffer` function directly.
+	- The `str[size + 1] = 0x0;` line is used to add the null terminator at the end of the string.
 --> So, the `myfd_write` function goal here is to write a string to the `str` buffer, and the `myfd_read` function goal is to read the reversed string from the `str` buffer, then send it to the user space with the `simple_read_from_buffer` function. The `myfd_write` function should return the number of bytes written, and the `myfd_read` function should return the number of bytes read.
 - The `module_init` and `module_exit` macros are correctly defined, thanks for that.
 - And last, the functions are not correctly placed in the file: header includes, global variables, `read` and `write` functions, `fops` and `miscdevice` structures, `init` and `exit` functions, and finally the `module_init` and `module_exit` macros.
@@ -271,9 +271,255 @@ assignment08_normed    16384  0
 $ dmesg | tail -n 1
 [21623.119788] reverse: device registered successfully
 $ sudo cat /dev/reverse
-^C^C^C^C^C^C^C^C^C^C^C^C^C^C^C^C^C^C^C^C^C^C
+$ sudo echo "Hello World!" > /dev/reverse
+$ sudo cat /dev/reverse
+
+!dlroW ,olle$ 
 ```
 
-Oh why `cat` is completly blocked? :thinking:
+First, the newline is normal, `echo` adds automatically a newline at the end of the string.
+Second, the `H` is missing, so something is wrong.
+Let's try to write something else to see I can erase the previous string:
 
+```bash
+$ sudo echo "1234" > /dev/reverse
+$ sudo cat /dev/reverse
 
+!dlrow ,
+432-bash-5.3# 
+```
+
+It's definitely weird. Let's review our code…
+…
+…
+…
+…
+…
+Found!!!
+
+Jump into the `myfd_read` function:
+```c
+…
+	while (rev_index > 0) {
+		tmp[i] = str[rev_index];
+		rev_index--;
+		i++;
+	}
+…
+```
+
+We decrement `rev_index` from `strlen(str)` which is the index of the null terminator, so we should/can decrement before assigning the value to `tmp[i]`, like this:
+
+```c
+	while (rev_index > 0) {
+    rev_index--;
+		tmp[i] = str[rev_index];
+		i++;
+	}
+```
+
+Schema (`str = "hello"`):
+
+```text
+str:   h    e    l    l    o    \0
+index: 0    1    2    3    4     5  <- strlen(str)
+                                  ^ null terminator
+
+Read in reverse: 5 ('\0') -> 4 ('o') -> 3 ('l') -> 2 ('l') -> 1 ('e') -> 0 ('h')
+tmp:             o    l    l    e    h    \0
+```
+
+And we should use `size` instead of `PAGE_SIZE` in the `simple_read_from_buffer` function, because we want to read only the number of bytes written by the user, not the whole buffer.
+
+---
+
+Second, we have seen that if we write to erase the previous string, it doesn't work. The reason is that we don't clear the `str` buffer before writing to it, so if we write a shorter string than the previous one, the previous string will still be there. And we should use `PAGE_SIZE - 1` instead of `PAGE_SIZE` to avoid writing the null terminator at the end of the buffer, because the `simple_write_to_buffer` function will add the null terminator automatically. So we should modify the `myfd_write` function like this:
+
+```c
+…
+	memset(str, 0, PAGE_SIZE); // Clear the str buffer before writing to it
+	res = simple_write_to_buffer(str, PAGE_SIZE - 1, offs, user, size);
+…
+```
+
+But it's not the last problem, we should also check if the size of the string is greater than `PAGE_SIZE`, including the null terminator, and if it is, we should return an error code, like this:
+
+```c
+…
+	if (*offs < 0 || *offs > PAGE_SIZE - 1 || size > PAGE_SIZE - 1 - *offs) {
+		pr_err("reverse write function failed: string content must fit in PAGE_SIZE - 1 bytes.\n");
+		return -EINVAL;
+	}
+…
+```
+
+Let's explain the condition:
+- `*offs < 0`: the offset is negative, which is invalid.
+- `*offs > PAGE_SIZE - 1`: the offset is greater than the maximum size of the buffer, which is invalid.
+- `size > PAGE_SIZE - 1 - *offs`: the size of the string to write is greater than the remaining space in the buffer, which is invalid.
+> Reminder: the offset `offs` is the position in the buffer where the write operation will start, and it can be modified by the `simple_write_to_buffer` function. So we should check if the offset is valid before writing to the buffer.
+
+And finally, secure the null terminator at the end of the string, like this:
+
+```c
+…
+	if (res >= 0)
+		str[*offs] = '\0'; // Secure the null terminator at the end of the string
+…
+```
+
+Let's re-write this file and try to compile and test it again:
+
+[`assignment08_normed.c`](https://github.com/Nimpoo/little-penguin-1/blob/2264d116c4cfd5b1973aa91f1c6e9c335256e116/assignment08/assignment08_normed.c):
+```c
+// SPDX-License-Identifier: GPL-2.0 OR MIT
+
+#include <linux/module.h>
+#include <linux/kernel.h>
+#include <linux/init.h>
+#include <linux/miscdevice.h>
+#include <linux/fs.h>
+#include <linux/slab.h>
+
+MODULE_LICENSE("GPL");
+MODULE_AUTHOR("Louis Solofrizzo <louis@ne02ptzero.me>");
+MODULE_DESCRIPTION("Reverse string misc device module");
+
+char str[PAGE_SIZE];
+
+static ssize_t myfd_read(struct file *fp, char __user *user, size_t size, loff_t *offs)
+{
+	size_t rev_index = strlen(str);
+	size_t i = 0;
+	ssize_t res = 0;
+	char *tmp = kmalloc(sizeof(char) * PAGE_SIZE + 1, GFP_KERNEL);
+
+	if (!tmp)
+		return -ENOMEM;
+
+	while (rev_index > 0) {
+		rev_index--;
+		tmp[i] = str[rev_index];
+		i++;
+	}
+
+	pr_info("reverse read function called, reversed string.\n");
+
+	res = simple_read_from_buffer(user, size, offs, tmp, i);
+	if (res < 0)
+		pr_err("reverse read function failed.\n");
+	kfree(tmp);
+
+	return res;
+}
+
+static ssize_t myfd_write(struct file *fp, const char __user *user, size_t size, loff_t *offs)
+{
+	if (*offs < 0 || *offs > PAGE_SIZE - 1 || size > PAGE_SIZE - 1 - *offs) {
+		pr_err("reverse write function failed: string content must fit in PAGE_SIZE - 1 bytes.\n");
+		return -EINVAL;
+	}
+
+	memset(str, 0, PAGE_SIZE);
+
+	ssize_t res = simple_write_to_buffer(str, PAGE_SIZE - 1, offs, user, size);
+
+	if (res >= 0)
+		str[*offs] = '\0';
+
+	if (res < 0)
+		pr_err("reverse write function failed.\n");
+	else
+		pr_info("reverse write function called, written string: %s.\n", str);
+
+	return res;
+}
+
+static const struct file_operations myfd_fops = {
+	.owner = THIS_MODULE,
+	.read = &myfd_read,
+	.write = &myfd_write
+};
+
+static struct miscdevice myfd_device = {
+	.minor = MISC_DYNAMIC_MINOR,
+	.name = "reverse",
+	.fops = &myfd_fops
+};
+
+static int __init myfd_init(void)
+{
+	int retval = misc_register(&myfd_device);
+
+	if (retval) {
+		pr_err("reverse: failed to register device.\n");
+		return -retval;
+	}
+
+	pr_info("reverse: device registered successfully.\n");
+	return 0;
+}
+
+static void __exit myfd_cleanup(void)
+{
+	misc_deregister(&myfd_device);
+	pr_info("reverse: device unregistered successfully.\n");
+}
+
+module_init(myfd_init);
+module_exit(myfd_cleanup);
+
+```
+
+Let's compile and test it again:
+
+```bash
+sudo rmmod assignment08_normed
+make clean
+make
+sudo insmod assignment08_normed.ko
+sudo -i
+```
+
+```bash
+-bash-5.3# echo "Hello World!" > /dev/reverse
+-bash-5.3# cat /dev/reverse
+
+!dlroW olleH-bash-5.3# echo -n "Hello World!" > /dev/reverse
+-bash-5.3# cat /dev/reverse
+!dlroW olleH-bash-5.3# cat /dev/reverse
+
+praG-bash-5.3# echo $(python3 -c "print('a' * 4096)") > /dev/reverse
+-bash: echo: write error: Invalid argument # Intended! `echo` needs to write a `\n` at the end + we add the `\0`, resulting in a total of a * 4096 + 1 + 1 = 4098 bytes, which is greater than `PAGE_SIZE` (4096 bytes)
+-bash-5.3# echo $(python3 -c "print('a' * 4095)") > /dev/reverse
+-bash: echo: write error: Invalid argument # Same, intended! `echo` needs to write a `\n` at the end + we add the `\0`, resulting in a total of a * 4095 + 1 + 1 = 4097 bytes, which is greater than `PAGE_SIZE` (4096 bytes)
+-bash-5.3# echo -n $(python3 -c "print('a' * 4096)") > /dev/reverse
+-bash: echo: write error: Invalid argument # Same again, `echo` don't add a `\n` at the end, but we add the `\0`, resulting in a total of a * 4096 + 1 = 4097 bytes, which is greater than `PAGE_SIZE` (4096 bytes)
+-bash-5.3# echo -n $(python3 -c "print('a' * 4095)") > /dev/reverse
+-bash-5.3# cat /dev/reverse
+…
+(4095 `a` characters)
+…
+-bash-5.3# 
+```
+
+Everything is working as expected, the module is now complete and functional.
+
+# Assignment 08 - Done ✅
+
+![Armstrong and Raiden handshake](assets/mg_rising.gif)
+
+# Sources
+
+Documentation:
+- [github/Nimpoo/little-penguin-1 - Wiki - Assignment 05: Misc Character Device Driver](https://github.com/Nimpoo/little-penguin-1/wiki/Assignment-05)
+
+Functions:
+- [`kmalloc()`](https://www.kernel.org/doc/html/latest/core-api/mm-api.html#c.kmalloc)
+- [`kfree()`](https://www.kernel.org/doc/html/latest/core-api/mm-api.html#c.kfree)
+- [`simple_read_from_buffer()`](https://docs.kernel.org/7.1/filesystems/api-summary.html#c.simple_read_from_buffer)
+- [`simple_write_to_buffer()`](https://docs.kernel.org/7.1/filesystems/api-summary.html#c.simple_write_to_buffer)
+
+Files:
+- [`assignment08.c`](https://github.com/Nimpoo/little-penguin-1/blob/2264d116c4cfd5b1973aa91f1c6e9c335256e116/assignment08/assignment08.c)
+- [`assignment08_normed.c`](https://github.com/Nimpoo/little-penguin-1/blob/2264d116c4cfd5b1973aa91f1c6e9c335256e116/assignment08/assignment08_normed.c)
