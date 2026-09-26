@@ -6,7 +6,7 @@ Let's proceed step by step, we begin with the theory, them we will see how to im
 
 # IMPORTANT WARNING
 
-If you read the sources section, you will see that there are really more 
+If you read the sources section, you will see that there are really more Linux kernel source code files that are used in this assignment, because not everything is well documented. So I try to explain everything by reading the source code, I invite you to read the source code too, there is no other way to understand and do this assignment.
 
 ## Theory
 
@@ -422,24 +422,12 @@ Everything works :partying_face:!
 
 ## Important note
 
-I invite you to "play" with all the functions and structures, see if you can display sometijng better with `seq_printf()`, or what we can access from `mnt_namespace` structure, this is a good way to learn and have a better understanding of this assignment. Personally, it was really difficult for me to understand all the concepts, because not everything is well documented in the Linux kernel, or event no documentation at all so I just had to read the source code and try to understand it.
+I invite you to "play" with all the functions and structures, see if you can display sometijng better with `seq_printf()`, or what we can access from `mnt_namespace` structure, this is a good way to learn and have a better understanding of this assignment.
+Personally, it was really difficult for me to understand all the concepts, because not everything is well documented in the Linux kernel, or event no documentation at all so I just had to read the source code and try to understand it. Read the source code and try to understand it, and if you have a chance, some comments can be found in the source code, but not everything is commented, so you have to read the source code and try to understand it. This is a good way to learn and have a better understanding of the Linux kernel.
 
+# Assignment 09 - Done ✅
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+![Armstrong and Raiden handshake](assets/mg_rising.gif)
 
 # Sources
 
@@ -451,9 +439,10 @@ Documentation:
 > See all the page [The `seq_file` Interface - Linux Kernel Documentation](https://docs.kernel.org/filesystems/seq_file.html) for more information about the `seq_file` interface.
 - [Kernel API - `list_for_each_entry()](https://www.kernel.org/doc/html/v4.15/core-api/kernel-api.html?highlight=list_for_each_entry#c.list_for_each_entry)
 - [Linux manual page - d_path(3stap)](https://www.man7.org/linux/man-pages/man3/function::d_path.3stap.html)
+- [github/jbettini/Little-Penguin-1 - Wiki - Assignment 09: Listing Mount Points via Kernel Module](https://github.com/jbettini/little-penguin-1/wiki/Assignment-09-%E2%80%90-Listing-Mount-Points-via-Kernel-Module)
 
 Linux Kernel Source Code:
-- `current` macro and `get_current()`: [`linux/arch/x86/include/asm/current.h](https://github.com/torvalds/linux/blob/fe2ec83746e501645709761605c2464a44fd2929/arch/x86/include/asm/current.h#L20-L28)
+- `current` macro and `get_current()`: [`linux/arch/x86/include/asm/current.h`](https://github.com/torvalds/linux/blob/fe2ec83746e501645709761605c2464a44fd2929/arch/x86/include/asm/current.h#L20-L28)
 - [`linux/include/linux/sched.h:struct task_struct {}`](https://github.com/torvalds/linux/blob/fe2ec83746e501645709761605c2464a44fd2929/include/linux/sched.h#L835)
 - [`linux/include/linux/sched.h:struct task_struct {}` - all the declaration of the `task_struct` structure](https://github.com/torvalds/linux/blob/fe2ec83746e501645709761605c2464a44fd2929/include/linux/sched.h#L59-L91)
 - [`linux/include/linux/nsproxy.h`](https://github.com/torvalds/linux/blob/fe2ec83746e501645709761605c2464a44fd2929/include/linux/nsproxy.h)
