@@ -169,5 +169,5 @@ Ah its better now.
 # Sources
 
 - [Linux Kernel Coding Style](https://www.kernel.org/doc/html/v4.10/process/coding-style.html)
-- [`checkpatch.pl` script](https://github.com/torvalds/linux/blob/9716c086c8e8b141d35aa61f2e96a2e83de212a7/scripts/checkpatch.pl)
+- [`checkpatch.pl` script](https://github.com/torvalds/linux/blob/fd179f8a05be3ccae366b9b96e176b51fbe54aab/scripts/checkpatch.pl)
 - [`usleep_range()`](https://manpages.debian.org/testing/linux-manual-4.8/usleep_range.9.en.html)

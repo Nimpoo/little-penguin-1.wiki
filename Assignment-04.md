@@ -199,7 +199,7 @@ Command:
 - [`udevadm`](https://www.man7.org/linux/man-pages/man8/udevadm.8.html)
 
 Files:
-- [`start_lfs_efi_interactive.sh`](https://github.com/Nimpoo/little-penguin-1/blob/f2319c5af8fdbb7602406f3f17b4f33a8ccfe98d/assignment04/start_lfs_efi_interactive.sh)
-- `udev rule` file: [`99-auto-load-hello-world-kbd-input.rules`](https://github.com/Nimpoo/little-penguin-1/blob/f2319c5af8fdbb7602406f3f17b4f33a8ccfe98d/assignment04/99-auto-load-hello-world-kbd-input.rules)
-- [`hello_world_rules.c`](https://github.com/Nimpoo/little-penguin-1/blob/f2319c5af8fdbb7602406f3f17b4f33a8ccfe98d/assignment04/hello_world_rules.c)
-- [`Makefile`](https://github.com/Nimpoo/little-penguin-1/blob/f2319c5af8fdbb7602406f3f17b4f33a8ccfe98d/assignment04/hello_world_rules.c)
+- [`start_lfs_efi_interactive.sh`](https://github.com/Nimpoo/little-penguin-1/blob/main/assignment04/start_lfs_efi_interactive.sh)
+- `udev rule` file: [`99-auto-load-hello-world-kbd-input.rules`](https://github.com/Nimpoo/little-penguin-1/blob/main/assignment04/99-auto-load-hello-world-kbd-input.rules)
+- [`hello_world_rules.c`](https://github.com/Nimpoo/little-penguin-1/blob/main/assignment04/hello_world_rules.c)
+- [`Makefile`](https://github.com/Nimpoo/little-penguin-1/blob/main/assignment04/hello_world_rules.c)

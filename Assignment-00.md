@@ -9,7 +9,7 @@ I redirect you to the [Official *Linux From Scratch* book - Chapter 10: kernel c
 make mrproper
 ```
 
-- Then (if you don't have a `.config` file), you can use `make menuconfig` to configure the kernel options, or simply copy the `.config` file that I generated and put it at the [root of the project](https://github.com/Nimpoo/little-penguin-1/blob/6d2d5c52c915009b0af25ce8ce98b20db703838f/.config):
+- Then (if you don't have a `.config` file), you can use `make menuconfig` to configure the kernel options, or simply copy the `.config` file that I generated and put it at the [root of the project](https://github.com/Nimpoo/little-penguin-1/blob/main/.config):
 ```sh
 make menuconfig
 ```
@@ -64,11 +64,11 @@ Documentation:
 - [Nimpoo/ft_linux wiki - V. Making The LFS System Bootable](https://github.com/Nimpoo/ft_linux/wiki/V-%E2%80%90-Making-The-LFS-System-Bootable)
 - [Docs Kernel - Lockless Ring Buffer Design](https://docs.kernel.org/trace/ring-buffer-design.html)
 
-Files:
-- [Linux Kernel 7.0 release](https://git.kernel.org/pub/scm/linux/kernel/git/torvalds/linux.git/tag/?h=v7.0)
-- [`.config` file](https://github.com/Nimpoo/little-penguin-1/blob/6d2d5c52c915009b0af25ce8ce98b20db703838f/.config)
-
 Commands:
 - [`grub-mkconfig`](https://manpages.debian.org/unstable/grub2-common/grub-mkconfig.8.en.html)
 - [`journalctl`](https://www.man7.org/linux/man-pages/man1/journalctl.1.html)
 - [`dmesg`](https://www.man7.org/linux/man-pages/man1/dmesg.1.html)
+
+Files:
+- [Linux Kernel 7.0 release](https://git.kernel.org/pub/scm/linux/kernel/git/torvalds/linux.git/tag/?h=v7.0)
+- [`.config` file](https://github.com/Nimpoo/little-penguin-1/blob/main/.config)

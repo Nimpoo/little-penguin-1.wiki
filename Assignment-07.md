@@ -861,17 +861,6 @@ Documentation:
 - [EmbeTronicX - Mutex in Linux Kernel - Linux Device Driver Tutorial Part 22](https://embetronicx.com/tutorials/linux/device-drivers/linux-device-driver-tutorial-mutex-in-linux-kernel)
 - [Docs Kernel - Generic Error Codes](https://docs.kernel.org/userspace-api/media/gen-errors.html)
 
-Files:
-- [`kernel.log`](https://github.com/Nimpoo/little-penguin-1/blob/909730e57e12415db065cdc597a4ad95ca972646/assignment07/kernel.log)
-- [`test.sh`](https://github.com/Nimpoo/little-penguin-1/blob/909730e57e12415db065cdc597a4ad95ca972646/assignment07/test.sh)
-- [`Makefile`](https://github.com/Nimpoo/little-penguin-1/blob/909730e57e12415db065cdc597a4ad95ca972646/assignment07/Makefile)
-- [`assignment07.h`](https://github.com/Nimpoo/little-penguin-1/blob/909730e57e12415db065cdc597a4ad95ca972646/assignment07/assignment07.h)
-- [`foo.c`](https://github.com/Nimpoo/little-penguin-1/blob/909730e57e12415db065cdc597a4ad95ca972646/assignment07/foo.c)
-- [`id.c`](https://github.com/Nimpoo/little-penguin-1/blob/909730e57e12415db065cdc597a4ad95ca972646/assignment07/id.c)
-- [`jiffies.c`](https://github.com/Nimpoo/little-penguin-1/blob/909730e57e12415db065cdc597a4ad95ca972646/assignment07/jiffies.c)
-- [`main.c`](https://github.com/Nimpoo/little-penguin-1/blob/909730e57e12415db065cdc597a4ad95ca972646/assignment07/main.c)
-> All the files were normed with the `checkpatch.pl` script from the kernel source code. [`linux/scripts/checkpatch.pl`](https://github.com/torvalds/linux/blob/9716c086c8e8b141d35aa61f2e96a2e83de212a7/scripts/checkpatch.pl)
-
 Functions:
 - [`debugfs_create_dir()`](https://www.kernel.org/doc/html/latest/filesystems/api-summary.html#c.debugfs_create_dir)
 - [`debugfs_create_file()`](https://manpages.debian.org/testing/linux-manual-4.8/debugfs_create_file.9.en.html)
@@ -894,3 +883,14 @@ Linux Kernel Source Code:
 - [`linux/kernel/locking/mutex.c:mutex_lock_interruptible()`](https://github.com/torvalds/linux/blob/940de590b839f71d6dc846160534bf202401b8b7/kernel/locking/mutex.c#L1105)
 - [`linux/kernel/locking/mutex.c:mutex_unlock()`](https://github.com/torvalds/linux/blob/940de590b839f71d6dc846160534bf202401b8b7/kernel/locking/mutex.c#L576)
 - [`linux/include/vdso/page.h:PAGE_SIZE`](https://github.com/torvalds/linux/blob/940de590b839f71d6dc846160534bf202401b8b7/include/vdso/page.h#L15)
+
+Files:
+- [`kernel.log`](https://github.com/Nimpoo/little-penguin-1/blob/main/assignment07/kernel.log)
+- [`test.sh`](https://github.com/Nimpoo/little-penguin-1/blob/main/assignment07/test.sh)
+- [`Makefile`](https://github.com/Nimpoo/little-penguin-1/blob/main/assignment07/Makefile)
+- [`assignment07.h`](https://github.com/Nimpoo/little-penguin-1/blob/main/assignment07/assignment07.h)
+- [`foo.c`](https://github.com/Nimpoo/little-penguin-1/blob/main/assignment07/foo.c)
+- [`id.c`](https://github.com/Nimpoo/little-penguin-1/blob/main/assignment07/id.c)
+- [`jiffies.c`](https://github.com/Nimpoo/little-penguin-1/blob/main/assignment07/jiffies.c)
+- [`main.c`](https://github.com/Nimpoo/little-penguin-1/blob/main/assignment07/main.c)
+> All the files were normed with the `checkpatch.pl` script from the kernel source code. [`linux/scripts/checkpatch.pl`](https://github.com/torvalds/linux/blob/9716c086c8e8b141d35aa61f2e96a2e83de212a7/scripts/checkpatch.pl)

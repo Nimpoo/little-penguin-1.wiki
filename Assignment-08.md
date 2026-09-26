@@ -1,7 +1,7 @@
 # Linux Kernel Coding Style (again…) + debugging
 
-Like the [Assignment 03](https://github.com/Nimpoo/little-penguin-1/wiki/Assignment-03), we have a broken and unformatted Linux kernel module code. The goal of this assignment is to fix the code formatting and make it compile and run correctly, with the help of the [`checkpatch.pl`](https://github.com/torvalds/linux/blob/9716c086c8e8b141d35aa61f2e96a2e83de212a7/scripts/checkpatch.pl) script.
-> Here's the broken code: [`assignment08.c`](https://github.com/Nimpoo/little-penguin-1/blob/6c299901dcd38771a53bce844dfd3248632927eb/assignment08/assignment08.c)
+Like the [Assignment 03](https://github.com/Nimpoo/little-penguin-1/wiki/Assignment-03), we have a broken and unformatted Linux kernel module code. The goal of this assignment is to fix the code formatting and make it compile and run correctly, with the help of the [`checkpatch.pl`](https://github.com/torvalds/linux/blob/fd179f8a05be3ccae366b9b96e176b51fbe54aab/scripts/checkpatch.pl) script.
+> Here's the broken code: [`assignment08.c`](https://github.com/Nimpoo/little-penguin-1/blob/main/assignment08/assignment08.c)
 
 What we can do first before running the `checkpatch.pl` script is to just make the code more readable by fixing the indentation and spacing:
 
@@ -370,7 +370,7 @@ And finally, secure the null terminator at the end of the string, like this:
 
 Let's re-write this file and try to compile and test it again:
 
-[`assignment08_normed.c`](https://github.com/Nimpoo/little-penguin-1/blob/2264d116c4cfd5b1973aa91f1c6e9c335256e116/assignment08/assignment08_normed.c):
+[`assignment08_normed.c`](https://github.com/Nimpoo/little-penguin-1/blob/main/assignment08/assignment08_normed.c):
 ```c
 // SPDX-License-Identifier: GPL-2.0 OR MIT
 
@@ -521,5 +521,5 @@ Functions:
 - [`simple_write_to_buffer()`](https://docs.kernel.org/7.1/filesystems/api-summary.html#c.simple_write_to_buffer)
 
 Files:
-- [`assignment08.c`](https://github.com/Nimpoo/little-penguin-1/blob/2264d116c4cfd5b1973aa91f1c6e9c335256e116/assignment08/assignment08.c)
-- [`assignment08_normed.c`](https://github.com/Nimpoo/little-penguin-1/blob/2264d116c4cfd5b1973aa91f1c6e9c335256e116/assignment08/assignment08_normed.c)
+- [`assignment08.c`](https://github.com/Nimpoo/little-penguin-1/blob/main/assignment08/assignment08.c)
+- [`assignment08_normed.c`](https://github.com/Nimpoo/little-penguin-1/blob/main/assignment08/assignment08_normed.c)

@@ -395,5 +395,5 @@ Functions:
 - [`copy_to_user()`](https://manpages.debian.org/testing/linux-manual-4.8/__copy_to_user.9.en.html)
 
 Files:
-- [`hello_misc_device.c`](https://github.com/Nimpoo/little-penguin-1/blob/21851b5086954f7ecfa960cec877a919cac33222/assignment05/hello_misc_device.c)
-- [`Makefile`](https://github.com/Nimpoo/little-penguin-1/blob/21851b5086954f7ecfa960cec877a919cac33222/assignment05/Makefile)
+- [`hello_misc_device.c`](https://github.com/Nimpoo/little-penguin-1/blob/main/assignment05/hello_misc_device.c)
+- [`Makefile`](https://github.com/Nimpoo/little-penguin-1/blob/main/assignment05/Makefile)

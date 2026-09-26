@@ -24,8 +24,12 @@ grub-mkconfig -o /boot/grub/grub.cfg
 ```
 > All the details of the compilation process can be found in the on the first assignment [Assignment 00](https://github.com/Nimpoo/little-penguin-1/wiki/Assignment-00) explaination.
 
-The subject invites to more explore what is really the Linux Next tree. [`linux/Documentation/process/development-process.rst`](https://github.com/torvalds/linux/blob/master/Documentation/process/development-process.rst) documents the development process of the Linux kernel, how we can contribute to it. Instead of that, this assignment will only focus on the build of a Linux Next kernel and boot it.
+The subject invites to more explore what is really the Linux Next tree. [`linux/Documentation/process/development-process.rst`](https://github.com/torvalds/linux/blob/fd179f8a05be3ccae366b9b96e176b51fbe54aab/Documentation/process/development-process.rst) documents the development process of the Linux kernel, how we can contribute to it. Instead of that, this assignment will only focus on the build of a Linux Next kernel and boot it.
 
 # Assignment 06 - Done ✅
 
 ![Armstrong and Raiden handshake](assets/mg_rising.gif)
+
+# Sources
+- [Linux Kernel Documentation - Linux Next](https://www.kernel.org/doc/man-pages/linux-next.html)
+- [`linux/Documentation/process/development-process.rst`](https://github.com/torvalds/linux/blob/fd179f8a05be3ccae366b9b96e176b51fbe54aab/Documentation/process/development-process.rst)

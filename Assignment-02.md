@@ -116,5 +116,5 @@ Commands:
 - [`git am`](https://git-scm.com/docs/git-am)
 
 Files:
-- [`kernel_boot.log`](https://github.com/Nimpoo/little-penguin-1/blob/63088bbc457f039546b2351a6d0a551572a0db86/assignment02/kernel_boot.log)
-- [`0001-Adding-EXTRAVERSION-to-thor_kernel.patch`](https://github.com/Nimpoo/little-penguin-1/blob/63088bbc457f039546b2351a6d0a551572a0db86/assignment02/0001-Adding-EXTRAVERSION-to-thor_kernel.patch)
+- [`kernel_boot.log`](https://github.com/Nimpoo/little-penguin-1/blob/main/assignment02/kernel_boot.log)
+- [`0001-Adding-EXTRAVERSION-to-thor_kernel.patch`](https://github.com/Nimpoo/little-penguin-1/blob/main/assignment02/0001-Adding-EXTRAVERSION-to-thor_kernel.patch)
