@@ -9,7 +9,7 @@ The project is divided into 9 sections (called `assignment{0..9}`), each contain
 # About the *Sources* section in each Assignment
 
 Every assignment has a *Sources* section that contains links to documentation, articles, tutorials, Linux kernel source code, and other resources that I used to complete the assignment and for supporting everything I wrote in this wiki section.
-To avoid confusion when I link to kernel source code, I always link to a permalink for the Linux kernel source files I used for reference. This ensures that the links do not point to the most recent code, but rather to the specific version of the source code I used while writing this wiki.
+To avoid confusion when I link to kernel source code, I always link to a [permalink](https://docs.github.com/en/repositories/working-with-files/using-files/getting-permanent-links-to-files) for the Linux kernel source files I used for reference. This ensures that the links do not point to the most recent code, but rather to the specific version of the source code I used while writing this wiki.
 For time being, I used the Linux kernel version 7.0 at the beginning, and as I made progress on the project, versions 7.1 and 7.2 were released, so I updated the links to the source code to point to the latest version of the Linux kernel source code I used for reference.
 
 # Requirements
