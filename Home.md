@@ -4,7 +4,7 @@ The goal of this project is to provide a comprehensive introduction to Linux ker
 
 # What you will find in this project
 
-The project is divided into 9 sections (called `assignments{0..9}`), each containing an exercise related to something specific in the Linux kernel. Each section will have a `README.md` file that explains how I approached each section and what I learned from it.
+The project is divided into 9 sections (called `assignment{0..9}`), each containing an exercise related to something specific in the Linux kernel. Each section will have a `README.md` file that explains how I approached each section and what I learned from it.
 
 # Requirements
 
