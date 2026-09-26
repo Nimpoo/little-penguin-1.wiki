@@ -6,7 +6,7 @@ Let's proceed step by step, we begin with the theory, them we will see how to im
 
 # IMPORTANT WARNING
 
-If you read the [Sources section](https://github.com/Nimpoo/little-penguin-1/blob/main/assignment09/mymounts.c), you will see that there are really more Linux kernel source code files that are used in this assignment, because not everything is well documented. So I try to explain everything by reading the source code, I invite you to read the source code too, there is no other way to understand and do this assignment.
+If you read the [Sources section](https://github.com/Nimpoo/little-penguin-1/wiki/Assignment-09#Sources), you will see that there are really more Linux kernel source code files that are used in this assignment, because not everything is well documented. So I try to explain everything by reading the source code, I invite you to read the source code too, there is no other way to understand and do this assignment.
 
 ## Theory
 
